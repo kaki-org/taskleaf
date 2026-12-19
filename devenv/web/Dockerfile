@@ -1,6 +1,6 @@
 # ビルド用コンテナ
 ARG IMAGE_FILE
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.2-alpine AS bun
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0-alpine AS bun
 FROM $IMAGE_FILE:4.0.9-alpine AS builder
 RUN apk --no-cache add --virtual build-dependencies \
     build-base \
