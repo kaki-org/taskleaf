@@ -5,6 +5,7 @@ require 'rails_helper'
 describe Task do
   context 'ログインしている場合' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'test@example.com', password: 'password') }
 
     context '通常のタスク一覧の場合' do
@@ -89,6 +90,7 @@ describe Task do
 
   context '他人でログインしている場合' do
     include_context 'other_userでログイン済みの時'
+
     let(:other_user) { create(:user, admin: true, email: 'other@example.com', password: 'password') }
     let(:user) { create(:user, admin: true, email: 'test@example.com', password: 'password') }
 
@@ -116,6 +118,7 @@ describe Task do
 
   describe '新規作成画面' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
 
     before { get '/tasks/new' }
@@ -131,6 +134,7 @@ describe Task do
 
   describe '新規作成機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:task_params) { attributes_for(:task) }
 
@@ -189,6 +193,7 @@ describe Task do
 
   describe '詳細表示機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:task) { create(:task, user:) }
 
@@ -247,6 +252,7 @@ describe Task do
 
   describe '編集画面表示' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:task) { create(:task, user: user) }
 
@@ -267,6 +273,7 @@ describe Task do
 
   describe '編集機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:task) { create(:task, user:) }
     let(:new_task_name) { '新しいタスク名' }
@@ -286,6 +293,7 @@ describe Task do
 
   describe '編集機能で失敗' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:task) { create(:task, user:) }
     let(:new_task_name) { '' }
@@ -306,6 +314,7 @@ describe Task do
 
   describe '検索機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:other_user) { create(:user, admin: true) }
 
@@ -344,6 +353,7 @@ describe Task do
 
   describe '削除確認画面' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let!(:task) { create(:task, user:) }
 
@@ -366,6 +376,7 @@ describe Task do
 
   describe '削除機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let!(:task) { create(:task, user:) }
 
@@ -389,6 +400,7 @@ describe Task do
 
   describe '他ユーザーのタスクへのアクセス制限' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:other_user) { create(:user, admin: false, email: 'other@example.com', password: 'password') }
     let!(:other_task) { create(:task, user: other_user) }
@@ -424,6 +436,7 @@ describe Task do
 
   describe 'CSV出力機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
 
     before do
@@ -446,6 +459,7 @@ describe Task do
 
   describe 'CSVインポート機能' do
     include_context 'userでログイン済みの時'
+
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:file) { fixture_file_upload('spec/fixtures/files/tasks.csv', 'text/csv') }
 
