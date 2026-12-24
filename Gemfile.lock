@@ -108,7 +108,7 @@ GEM
     connection_pool (3.0.3)
     constant_resolver (0.3.0)
     crass (1.0.10)
-    csv (3.3.7)
+    csv (3.4.0)
     date (3.6.0)
     debug (1.13.3)
       irb (~> 1.17)
