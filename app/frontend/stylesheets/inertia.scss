@@ -1,1 +1,3 @@
-@use 'bootstrap/scss/bootstrap';
+// Bootstrap 5 の npm SCSS は Dart Sass 2 で削除された色関数を使うため、
+// 移行済みの vendor コピーを load path 経由で読む
+@use 'bootstrap-sass2/scss/bootstrap';

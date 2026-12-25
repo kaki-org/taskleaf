@@ -4,6 +4,7 @@ require 'rails_helper'
 
 describe 'admin/users' do
   include_context 'admin_userでログイン済みの時'
+
   let(:admin_user) { create(:user, admin: true, email: 'test@example.com', password: 'password') }
   let(:user) { create(:user, admin: false, email: 'test2@example.com', password: 'password') }
 
