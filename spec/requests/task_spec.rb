@@ -453,6 +453,17 @@ describe Task do
       expect(response).to have_http_status :bad_request
     end
 
+    it '配列の中にNUL文字を含むと400を返すこと' do
+      get tasks_path, params: { q: { name_in: ['a', "a\0b"] } }
+      expect(response).to have_http_status :bad_request
+    end
+
+    it 'ファイル名にNUL文字を含むと400を返し、タスクを増やさないこと' do
+      image = Rack::Test::UploadedFile.new(StringIO.new('image'), 'image/png', original_filename: "a\0b.png")
+      expect { post tasks_path, params: { task: { name: '画像', image: } } }.not_to change(described_class, :count)
+      expect(response).to have_http_status :bad_request
+    end
+
     it 'imageに不正な文字列を送ると400を返し、タスクを増やさないこと' do
       expect { post tasks_path, params: { task: { name: '画像', image: 'invalid' } } }.not_to change(described_class, :count)
       expect(response).to have_http_status :bad_request
