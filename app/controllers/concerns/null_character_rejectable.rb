@@ -19,7 +19,7 @@ module NullCharacterRejectable
     case value
     when String then value.include?("\0")
     when Array then value.any? { |item| null_character?(item) }
-    when Hash then value.any? { |key, item| null_character?(key.to_s) || null_character?(item) }
+    when Hash then null_character?(value.flatten)
     when ActionDispatch::Http::UploadedFile then null_character?(value.original_filename)
     else false
     end
