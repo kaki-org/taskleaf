@@ -501,6 +501,30 @@ describe Task do
       end
     end
 
+    context '壊れたCSVファイルをアップロードする場合' do
+      let(:malformed_file) { fixture_file_upload('spec/fixtures/files/tasks_malformed.csv', 'text/csv') }
+
+      it 'タスクを増やさずエラーが表示されること' do
+        expect do
+          post import_tasks_path, params: { file: malformed_file }
+        end.not_to change(described_class, :count)
+        expect(response).to redirect_to tasks_path
+        expect(flash[:alert]).to include 'CSVファイルの形式が正しくありません'
+      end
+    end
+
+    context 'CSVではないファイルをアップロードする場合' do
+      let(:image_file) { fixture_file_upload('spec/factories/redkaki.png', 'image/png') }
+
+      it 'タスクを増やさずエラーが表示されること' do
+        expect do
+          post import_tasks_path, params: { file: image_file }
+        end.not_to change(described_class, :count)
+        expect(response).to redirect_to tasks_path
+        expect(flash[:alert]).to include 'CSVファイルの形式が正しくありません'
+      end
+    end
+
     context 'ファイルを選択せずにインポートする場合' do
       it 'タスクが増加しないこと' do
         expect do
@@ -511,6 +535,12 @@ describe Task do
       it 'タスク一覧画面にリダイレクトされること' do
         post import_tasks_path
         expect(response).to redirect_to tasks_path
+      end
+
+      it '成功ではなくエラーが表示されること' do
+        post import_tasks_path
+        expect(flash[:notice]).not_to eq I18n.t('task_created')
+        expect(flash[:alert]).to include 'ファイルを選択してください'
       end
     end
   end
