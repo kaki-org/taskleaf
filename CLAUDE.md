@@ -133,6 +133,10 @@ bundle exec brakeman
 - 自動テスト実行用のGuard
 - http://lvh.me:50080 でのメールテスト用Mailcatcher
 
+### ブランチ運用
+- ブランチは `main` のみ。PR は `main` ベースで作る
+- `main` へのマージごとに Release Drafter がリリースを公開する
+
 ### デプロイメント
 - Render.com（PaaS）にデプロイ
 - Supabase（DaaS）でホストされるデータベース
