@@ -5,11 +5,7 @@ require 'rails_helper'
 describe 'タスクAPI' do
   let(:user) { create(:user) }
 
-  before do
-    # APIテスト用の認証設定
-    controller_class = Api::V1::TasksController
-    allow_any_instance_of(controller_class).to receive(:current_user).and_return(user) # rubocop:disable RSpec/AnyInstance
-  end
+  let(:headers) { { 'Authorization' => "Bearer #{user.generate_token_for(:api)}" } }
 
   describe 'GET /api/v1/tasks/:id' do
     context '作成したタスクの場合' do
@@ -24,24 +20,24 @@ describe 'タスクAPI' do
       end
 
       it 'タスク作成が200で返却される事' do
-        get "/api/v1/tasks/#{task.id}", params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }
+        get "/api/v1/tasks/#{task.id}", params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }, headers: headers
 
         expect(response).to have_http_status(:success)
       end
 
       it '404 Not Foundが返却されること' do
-        get '/api/v1/tasks/999999', params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }
+        get '/api/v1/tasks/999999', params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }, headers: headers
         expect(response).to have_http_status(:not_found)
       end
 
       it '作成したタスク名が返却される事' do
-        get "/api/v1/tasks/#{task.id}", params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }
+        get "/api/v1/tasks/#{task.id}", params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }, headers: headers
         json = response.parsed_body
         expect(json['name']).to eq task.name
       end
 
       it '作成したタスク内容が返却される事' do
-        get "/api/v1/tasks/#{task.id}", params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }
+        get "/api/v1/tasks/#{task.id}", params: { 'HTTP_ACCEPT' => 'application/vnd.tasks.v1' }, headers: headers
         json = response.parsed_body
         expect(json['description']).to eq task.description
       end
@@ -51,39 +47,39 @@ describe 'タスクAPI' do
       let(:task) { create(:task, user:) }
 
       it '作成したタスクの名前を更新すると200がかえってくること' do
-        put("/api/v1/tasks/#{task.id}", params: { task: { name: 'MailerSpecを書く' } })
+        put("/api/v1/tasks/#{task.id}", params: { task: { name: 'MailerSpecを書く' } }, headers: headers)
         expect(response).to have_http_status(:success)
       end
 
       it '作成したタスクの名前を更新できる事' do
-        put("/api/v1/tasks/#{task.id}", params: { task: { name: 'MailerSpecを書く' } })
+        put("/api/v1/tasks/#{task.id}", params: { task: { name: 'MailerSpecを書く' } }, headers: headers)
         json = response.parsed_body
         expect(json['name']).to eq 'MailerSpecを書く'
       end
 
       it '400 Bad Requestが返却されること' do
-        put "/api/v1/tasks/#{task.id}", params: { task: { name: '' } } # 名前が空のパラメータを送信
+        put "/api/v1/tasks/#{task.id}", params: { task: { name: '' } }, headers: headers # 名前が空のパラメータを送信
         expect(response).to have_http_status(:bad_request)
       end
 
       it '404 Not Foundが返却されること' do
-        put '/api/v1/tasks/999999', params: { task: { name: '無効なタスク' } }
+        put '/api/v1/tasks/999999', params: { task: { name: '無効なタスク' } }, headers: headers
         expect(response).to have_http_status(:not_found)
       end
 
       it '作成したタスクの説明を更新できる事' do
-        put("/api/v1/tasks/#{task.id}", params: { task: { description: '送信したMailの内容を確認します' } })
+        put("/api/v1/tasks/#{task.id}", params: { task: { description: '送信したMailの内容を確認します' } }, headers: headers)
         expect(response).to have_http_status(:success)
       end
 
       it '作成したタスクの説明が更新される事' do
-        put("/api/v1/tasks/#{task.id}", params: { task: { description: '送信したMailの内容を確認します' } })
+        put("/api/v1/tasks/#{task.id}", params: { task: { description: '送信したMailの内容を確認します' } }, headers: headers)
         json = response.parsed_body
         expect(json['id']).to eq task.id
       end
 
       it '作成したタスクの説明が正しく更新される事' do
-        put("/api/v1/tasks/#{task.id}", params: { task: { description: '送信したMailの内容を確認します' } })
+        put("/api/v1/tasks/#{task.id}", params: { task: { description: '送信したMailの内容を確認します' } }, headers: headers)
         json = response.parsed_body
         expect(json['description']).to eq '送信したMailの内容を確認します'
       end
@@ -93,17 +89,17 @@ describe 'タスクAPI' do
       let(:task) { create(:task, user:) }
 
       it '作成したタスクを削除できる事' do
-        delete "/api/v1/tasks/#{task.id}"
+        delete "/api/v1/tasks/#{task.id}", headers: headers
         expect(response).to have_http_status(:success)
       end
 
       it '作成したタスクが削除される事' do
-        delete "/api/v1/tasks/#{task.id}"
+        delete "/api/v1/tasks/#{task.id}", headers: headers
         expect(Task.find_by(id: task.id)).to be_nil
       end
 
       it '404 Not Foundが返却されること' do
-        delete '/api/v1/tasks/999999'
+        delete '/api/v1/tasks/999999', headers: headers
         expect(response).to have_http_status(:not_found)
       end
     end
@@ -111,19 +107,6 @@ describe 'タスクAPI' do
 
   context '未ログインの場合' do
     let(:task) { create(:task, user:) }
-
-    # development / production と同じく CSRF 検証を有効にし、認証チェックとの実行順を検証する
-    around do |example|
-      original = ActionController::Base.allow_forgery_protection
-      ActionController::Base.allow_forgery_protection = true
-      example.run
-    ensure
-      ActionController::Base.allow_forgery_protection = original
-    end
-
-    before do
-      allow_any_instance_of(Api::V1::TasksController).to receive(:current_user).and_return(nil) # rubocop:disable RSpec/AnyInstance
-    end
 
     it 'GETで401とJSONのエラーが返却されること' do
       get "/api/v1/tasks/#{task.id}"
@@ -150,6 +133,43 @@ describe 'タスクAPI' do
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body).to eq('error' => 'Unauthorized')
       expect(Task.exists?(task.id)).to be true
+    end
+  end
+
+  context 'トークンが有効でない場合' do
+    let(:task) { create(:task, user:) }
+
+    it '不正なトークンでは401が返却されること' do
+      get "/api/v1/tasks/#{task.id}", headers: { 'Authorization' => 'Bearer invalid' }
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it '期限切れのトークンでは401が返却されること' do
+      headers
+      travel_to(User::API_TOKEN_LIFETIME.from_now + 1.second) do
+        get "/api/v1/tasks/#{task.id}", headers: headers
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    it 'パスワードを変更すると発行済みのトークンでは401が返却されること' do
+      headers
+      user.update!(password: 'new-password')
+      get "/api/v1/tasks/#{task.id}", headers: headers
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it '画面のログインセッションだけでは401が返却されること' do
+      post '/login', params: { session: { email: user.email, password: 'password' } }
+      get "/api/v1/tasks/#{task.id}"
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  context '他ユーザーのタスクの場合' do
+    it '404 Not Foundが返却されること' do
+      get "/api/v1/tasks/#{create(:task).id}", headers: headers
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

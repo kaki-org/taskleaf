@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   delete '/logout', to: 'sessions#destroy'
   namespace :api do
     namespace :v1 do
+      resource :session, only: :create
       resources :tasks, only: %i[show update destroy]
     end
   end
