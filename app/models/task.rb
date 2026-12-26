@@ -33,14 +33,18 @@ class Task < ApplicationRecord
       end
     end
 
+    # 作成日時・更新日時は書き換えられないよう、エクスポートの項目より狭める
+    def csv_import_attributes
+      %w[name description]
+    end
+
     def import(file)
-      return [] unless file
+      return ['ファイルを選択してください'] unless file.respond_to?(:path)
 
       errors = []
       transaction do
         CSV.foreach(file.path, headers: true).with_index(2) do |row, line|
-          task = new
-          task.attributes = row.to_hash.slice(*csv_attributes)
+          task = new(row.to_hash.slice(*csv_import_attributes))
           next if task.save
 
           errors << "#{line}行目: #{task.errors.full_messages.join(', ')}"
@@ -48,6 +52,8 @@ class Task < ApplicationRecord
         raise ActiveRecord::Rollback if errors.any?
       end
       errors
+    rescue CSV::MalformedCSVError
+      ['CSVファイルの形式が正しくありません']
     end
 
     def ransackable_attributes(_auth_object = nil)

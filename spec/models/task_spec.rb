@@ -80,6 +80,13 @@ RSpec.describe Task do
       expect(described_class.last.name).to eq('uploader')
     end
 
+    it 'ignores created_at and updated_at in the CSV' do
+      freeze_time do
+        user.tasks.import(file)
+        expect(user.tasks.find_by!(name: 'uploader')).to have_attributes(created_at: Time.current, updated_at: Time.current)
+      end
+    end
+
     it 'returns an empty array on success' do
       expect(user.tasks.import(file)).to eq([])
     end
