@@ -5,6 +5,7 @@ module Api
   # Cookie のセッションを使わないため、CSRF 検証は不要
   class BaseController < ActionController::API
     include ActionController::HttpAuthentication::Token::ControllerMethods
+    include NullCharacterRejectable
 
     before_action :login_required
 

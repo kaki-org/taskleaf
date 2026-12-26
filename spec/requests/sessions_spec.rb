@@ -70,15 +70,15 @@ RSpec.describe 'Sessions' do
     end
 
     context 'NUL文字を含む場合' do
-      it 'パスワードに含まれてもログイン失敗として扱うこと' do
+      it 'パスワードに含まれても400を返しログインさせないこと' do
         post '/login', params: { session: { email: user.email, password: "pass\0word" } }
-        expect(response).to redirect_to login_path
+        expect(response).to have_http_status(:bad_request)
         expect(session[:user_id]).to be_nil
       end
 
-      it 'メールアドレスに含まれてもログイン失敗として扱うこと' do
+      it 'メールアドレスに含まれても400を返しログインさせないこと' do
         post '/login', params: { session: { email: "a\0#{user.email}", password: 'password' } }
-        expect(response).to redirect_to login_path
+        expect(response).to have_http_status(:bad_request)
         expect(session[:user_id]).to be_nil
       end
     end

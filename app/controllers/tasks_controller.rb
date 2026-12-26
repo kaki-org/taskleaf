@@ -2,6 +2,8 @@
 
 class TasksController < ApplicationController
   before_action :set_task, only: %i[show edit update destroy]
+  # image には Active Storage の署名付き ID を渡す。改ざんや誤った文字列は例外になる
+  rescue_from(ActiveSupport::MessageVerifier::InvalidSignature) { head :bad_request }
 
   ANNIVERSARY_DATE = Date.new(2020, 3, 13)
   # flash は Cookie（上限 4KB）に載るため、表示する件数を絞る

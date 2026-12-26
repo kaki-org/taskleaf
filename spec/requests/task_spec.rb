@@ -443,6 +443,22 @@ describe Task do
     end
   end
 
+  describe '不正な値を送るタスク登録' do
+    include_context 'userでログイン済みの時'
+
+    let(:user) { create(:user, email: 'invalid@example.com', password: 'password') }
+
+    it 'NUL文字を含むと400を返し、タスクを増やさないこと' do
+      expect { post tasks_path, params: { task: { name: "a\0b" } } }.not_to change(described_class, :count)
+      expect(response).to have_http_status :bad_request
+    end
+
+    it 'imageに不正な文字列を送ると400を返し、タスクを増やさないこと' do
+      expect { post tasks_path, params: { task: { name: '画像', image: 'invalid' } } }.not_to change(described_class, :count)
+      expect(response).to have_http_status :bad_request
+    end
+  end
+
   describe '一覧のページ番号' do
     include_context 'userでログイン済みの時'
 
