@@ -140,7 +140,7 @@ describe Task do
 
     context '正しいパラメータを送信するとき' do
       before do
-        post tasks_path, params: { task: task_params }
+        perform_enqueued_jobs { post tasks_path, params: { task: task_params } }
       end
 
       it 'foundレスポンスがかえってきていること' do
@@ -170,6 +170,15 @@ describe Task do
 
       it 'メールの本文が正しいこと' do
         expect(last_email).to have_body_text '以下のタスクを作成しました'
+      end
+    end
+
+    context 'メールを送信するとき' do
+      it 'リクエスト内では送信せずジョブに積む事' do
+        expect do
+          post tasks_path, params: { task: task_params }
+        end.to have_enqueued_mail(TaskMailer, :creation_email)
+        expect(response).to have_http_status :found
       end
     end
 
