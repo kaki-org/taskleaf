@@ -82,6 +82,17 @@ docker compose up -d pgsql redis
 RAILS_ENV=development bundle exec rails db:setup
 ```
 
+## API の認証
+
+`/api/v1` は `Authorization: Bearer <token>` ヘッダーで認証します（画面のログインセッションでは使えません）。トークンの有効期間は 24 時間で、パスワードを変更すると無効になります。
+
+```bash
+# トークンの発行
+curl -X POST http://localhost:3000/api/v1/session -d 'session[email]=admin@example.com' -d 'session[password]=password'
+# タスクの参照
+curl -H "Authorization: Bearer <token>" http://localhost:3000/api/v1/tasks/1
+```
+
 ## その他
 
 erbではなくslimを使う為にhtml2slimを使用。デフォルトのerbファイルは以下のコマンドで変換済み
