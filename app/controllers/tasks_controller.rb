@@ -4,9 +4,11 @@ class TasksController < ApplicationController
   before_action :set_task, only: %i[show edit update destroy]
 
   ANNIVERSARY_DATE = Date.new(2020, 3, 13)
+  # flash は Cookie（上限 4KB）に載るため、表示する件数を絞る
+  MAX_IMPORT_ERRORS = 5
 
   def index
-    @tasks = current_user.tasks.ransack(params[:q]).result(distinct: true).page(params[:page])
+    @tasks = current_user.tasks.ransack(params[:q]).result(distinct: true).page(page_param)
     respond_to do |format|
       format.html { render inertia: 'Tasks/Index', props: index_props }
       format.csv { send_data @tasks.generate_csv, filename: csv_filename }
@@ -18,7 +20,7 @@ class TasksController < ApplicationController
     if errors.empty?
       redirect_to tasks_url, notice: I18n.t('task_created')
     else
-      redirect_to tasks_url, alert: "インポートに失敗しました: #{errors.join(' / ')}"
+      redirect_to tasks_url, alert: import_error_message(errors)
     end
   end
 
@@ -72,6 +74,12 @@ class TasksController < ApplicationController
 
   def task_params
     params.expect(task: %i[name description image])
+  end
+
+  def import_error_message(errors)
+    message = "インポートに失敗しました: #{errors.first(MAX_IMPORT_ERRORS).join(' / ')}"
+    rest = errors.size - MAX_IMPORT_ERRORS
+    rest.positive? ? "#{message} / ほか#{rest}件" : message
   end
 
   def csv_filename

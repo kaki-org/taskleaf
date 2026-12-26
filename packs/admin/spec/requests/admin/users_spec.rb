@@ -41,6 +41,11 @@ describe 'admin/users' do
         get '/admin/users', params: { limit: 'abc', page: 'abc' }
         expect(response).to have_http_status :ok
       end
+
+      it '桁あふれするページ番号を送っても500にならない事' do
+        get '/admin/users', params: { page: '9' * 20 }
+        expect(response).to have_http_status :ok
+      end
     end
 
     context 'ユーザー詳細画面に遷移したとき' do

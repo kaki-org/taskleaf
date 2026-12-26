@@ -443,6 +443,17 @@ describe Task do
     end
   end
 
+  describe '一覧のページ番号' do
+    include_context 'userでログイン済みの時'
+
+    let(:user) { create(:user, email: 'pager@example.com', password: 'password') }
+
+    it '桁あふれするページ番号を送っても500にならないこと' do
+      get tasks_path, params: { page: '9' * 20 }
+      expect(response).to have_http_status :ok
+    end
+  end
+
   describe 'CSV出力機能' do
     include_context 'userでログイン済みの時'
 
@@ -471,6 +482,10 @@ describe Task do
 
     let(:user) { create(:user, admin: true, email: 'admin@example.com', password: 'password') }
     let(:file) { fixture_file_upload('spec/fixtures/files/tasks.csv', 'text/csv') }
+
+    def csv_upload(content)
+      Rack::Test::UploadedFile.new(StringIO.new(content), 'text/csv', original_filename: 'tasks.csv')
+    end
 
     context '正しいCSVファイルをアップロードする場合' do
       it 'タスクが増加すること' do
@@ -531,6 +546,28 @@ describe Task do
         end.not_to change(described_class, :count)
         expect(response).to redirect_to tasks_path
         expect(flash[:alert]).to include 'CSVファイルの形式が正しくありません'
+      end
+    end
+
+    context '見出し行のないCSVで大量の行がエラーになる場合' do
+      let(:headerless_file) { csv_upload((1..200).map { |i| "task#{i},desc" }.join("\n")) }
+
+      it 'Cookieの上限を超えず、エラーを件数を絞って表示すること' do
+        expect do
+          post import_tasks_path, params: { file: headerless_file }
+        end.not_to change(described_class, :count)
+        expect(response).to redirect_to tasks_path
+        expect(flash[:alert]).to include('2行目', 'ほか194件')
+      end
+    end
+
+    context 'NUL文字を含むCSVをアップロードする場合' do
+      it 'タスクを増やさずエラーが表示されること' do
+        expect do
+          post import_tasks_path, params: { file: csv_upload("name,description\nab\0c,desc\n") }
+        end.not_to change(described_class, :count)
+        expect(response).to redirect_to tasks_path
+        expect(flash[:alert]).to include '使用できない文字が含まれています'
       end
     end
 
