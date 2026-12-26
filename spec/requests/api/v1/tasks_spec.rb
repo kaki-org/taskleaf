@@ -62,6 +62,12 @@ describe 'タスクAPI' do
         expect(response).to have_http_status(:bad_request)
       end
 
+      it 'imageに不正な文字列を送ると400が返却されること' do
+        put "/api/v1/tasks/#{task.id}", params: { task: { image: 'invalid' } }, headers: headers
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq('error' => 'Invalid image')
+      end
+
       it '404 Not Foundが返却されること' do
         put '/api/v1/tasks/999999', params: { task: { name: '無効なタスク' } }, headers: headers
         expect(response).to have_http_status(:not_found)
