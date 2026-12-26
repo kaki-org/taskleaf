@@ -5,7 +5,7 @@ module Admin
     before_action :require_admin
 
     def index
-      @users = User.order(:id).page(params[:page])
+      @users = User.order(:id).page(page_param)
       render inertia: 'Admin/Users/Index', props: {
         users: @users.map { |user| user_props(user) },
         pagination: { current_page: @users.current_page, total_pages: @users.total_pages }

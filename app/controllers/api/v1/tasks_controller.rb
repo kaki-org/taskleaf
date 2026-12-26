@@ -4,6 +4,8 @@ module Api
   module V1
     class TasksController < BaseController
       rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
+      # image には Active Storage の署名付き ID を渡す。改ざんや誤った文字列は例外になる
+      rescue_from ActiveSupport::MessageVerifier::InvalidSignature, with: :invalid_image
 
       def show
         render json: current_user.tasks.find(params.expect(:id))
@@ -28,6 +30,10 @@ module Api
 
       def task_params
         params.expect(task: %i[name description image])
+      end
+
+      def invalid_image
+        render json: { error: 'Invalid image' }, status: :bad_request
       end
 
       def record_not_found

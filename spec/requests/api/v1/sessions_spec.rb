@@ -27,6 +27,18 @@ describe 'APIトークンの発行' do
     end
   end
 
+  context 'NUL文字を含む場合' do
+    it 'パスワードに含まれても401が返却されること' do
+      post '/api/v1/session', params: { session: { email: user.email, password: "pass\0word" } }, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'メールアドレスに含まれても401が返却されること' do
+      post '/api/v1/session', params: { session: { email: "a\0#{user.email}", password: 'password' } }, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   context '試行回数の上限を超えた場合' do
     # テスト環境の cache_store は null_store で回数を数えないため、数えた結果を差し替える
     before { allow(Rails.cache).to receive(:increment).and_return(11) }

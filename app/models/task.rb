@@ -5,6 +5,7 @@ class Task < ApplicationRecord
   validates :name, presence: true
   validates :name, length: { maximum: 30 }
   validate :validate_name_not_including_comma
+  validate :validate_not_including_null_character
 
   belongs_to :user
   has_one_attached :image
@@ -69,5 +70,12 @@ class Task < ApplicationRecord
 
   def validate_name_not_including_comma
     errors.add(:name, 'にカンマを含める事はできません') if name&.include?(',')
+  end
+
+  # PostgreSQL は NUL 文字を保存できず例外になる
+  def validate_not_including_null_character
+    %i[name description].each do |attribute|
+      errors.add(attribute, 'に使用できない文字が含まれています') if self[attribute]&.include?("\0")
+    end
   end
 end

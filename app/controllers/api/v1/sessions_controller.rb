@@ -8,7 +8,7 @@ module Api
       rate_limit to: 10, within: 3.minutes, only: :create, with: -> { render json: { error: 'Too many requests' }, status: :too_many_requests }
 
       def create
-        user = User.authenticate_by(email: session_params[:email].to_s, password: session_params[:password].to_s)
+        user = User.authenticate_by_credentials(email: session_params[:email], password: session_params[:password])
 
         if user
           render json: { token: user.generate_token_for(:api), expires_in: User::API_TOKEN_LIFETIME.to_i }, status: :created

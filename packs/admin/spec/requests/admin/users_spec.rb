@@ -41,6 +41,11 @@ describe 'admin/users' do
         get '/admin/users', params: { limit: 'abc', page: 'abc' }
         expect(response).to have_http_status :ok
       end
+
+      it '桁あふれするページ番号を送っても500にならない事' do
+        get '/admin/users', params: { page: '9' * 20 }
+        expect(response).to have_http_status :ok
+      end
     end
 
     context 'ユーザー詳細画面に遷移したとき' do
@@ -268,6 +273,22 @@ describe 'admin/users' do
         expect_inertia.to render_component 'Admin/Users/Edit'
         expect(inertia.props[:errors]).to include(email: ['メールアドレスを入力してください'])
       end
+    end
+  end
+
+  describe 'NUL文字を含むパスワード' do
+    it '更新せず編集フォームへ戻し、エラーを返すこと' do
+      patch "/admin/users/#{user.id}", params: { user: { password: "pass\0word" } }
+      expect(response).to redirect_to edit_admin_user_path(user)
+      follow_redirect!
+      expect(inertia.props[:errors]).to include(password: ['パスワードに使用できない文字が含まれています'])
+      expect(user.reload.authenticate('password')).to eq user
+    end
+
+    it '登録せず新規登録フォームへ戻すこと' do
+      params = { user: { name: '新規', email: 'nul@example.com', password: "pass\0word" } }
+      expect { post '/admin/users', params: params }.not_to change(User, :count)
+      expect(response).to redirect_to new_admin_user_path
     end
   end
 
