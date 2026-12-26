@@ -1,8 +1,14 @@
 import { Link } from '@inertiajs/react'
 
+import Pagination, { type PaginationMeta } from '@/components/Pagination'
 import type { AdminUser } from '@/types/user'
 
-export default function Index({ users }: { users: AdminUser[] }) {
+type Props = {
+  users: AdminUser[]
+  pagination: PaginationMeta
+}
+
+export default function Index({ users, pagination }: Props) {
   return (
     <>
       <h1>ユーザー一覧</h1>
@@ -10,6 +16,8 @@ export default function Index({ users }: { users: AdminUser[] }) {
       <Link href="/admin/users/new" className="btn btn-primary">新規登録</Link>
 
       <div className="mb-3">
+        <Pagination {...pagination} />
+
         <table className="table table-hover">
           <thead className="thead-default">
             <tr>

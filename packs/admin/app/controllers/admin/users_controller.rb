@@ -5,12 +5,11 @@ module Admin
     before_action :require_admin
 
     def index
-      @users = if params[:limit].blank?
-                 User.all
-               else
-                 User.limit(params[:limit])
-               end
-      render inertia: 'Admin/Users/Index', props: { users: @users.map { |user| user_props(user) } }
+      @users = User.order(:id).page(params[:page])
+      render inertia: 'Admin/Users/Index', props: {
+        users: @users.map { |user| user_props(user) },
+        pagination: { current_page: @users.current_page, total_pages: @users.total_pages }
+      }
     end
 
     def show

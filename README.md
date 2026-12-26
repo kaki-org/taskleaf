@@ -14,7 +14,7 @@
 ## Stack
 
 [![codecov](https://codecov.io/gh/kakikubo/taskleaf/graph/badge.svg?token=JXU7YSO6G1)](https://codecov.io/gh/kakikubo/taskleaf)
-[![Ruby](https://img.shields.io/badge/ruby-4.0.10-blue.svg)](https://www.ruby-lang.org/)
+[![Ruby](https://img.shields.io/badge/ruby-4.1.0-blue.svg)](https://www.ruby-lang.org/)
 [![Rails](https://img.shields.io/badge/rails-8.1.0-blue.svg)](https://rubyonrails.org/)
 [![Valkey](https://img.shields.io/badge/valkey-8.1.1-blue.svg)](https://github.com/valkey-io/valkey)
 [![PostgreSQL](https://img.shields.io/badge/postgresql-18.4-blue.svg)](https://www.postgresql.org)
@@ -80,6 +80,17 @@ Error: in 18+, these Docker images are configured to store database data in a
 docker compose down -v            # pgsql-data を含むボリュームを破棄
 docker compose up -d pgsql redis
 RAILS_ENV=development bundle exec rails db:setup
+```
+
+## API の認証
+
+`/api/v1` は `Authorization: Bearer <token>` ヘッダーで認証します（画面のログインセッションでは使えません）。トークンの有効期間は 24 時間で、パスワードを変更すると無効になります。
+
+```bash
+# トークンの発行
+curl -X POST http://localhost:3000/api/v1/session -d 'session[email]=admin@example.com' -d 'session[password]=password'
+# タスクの参照
+curl -H "Authorization: Bearer <token>" http://localhost:3000/api/v1/tasks/1
 ```
 
 ## その他
