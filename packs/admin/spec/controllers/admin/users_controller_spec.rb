@@ -58,31 +58,16 @@ describe Admin::UsersController do
     describe 'GET #index' do
       let!(:users) { create_list(:user, 2) }
 
-      context 'params[:limit]があるとき' do
-        # FIXME: ここのテストはおそらく正しい検証ができていない
-        it '与えられた件数のみ表示する事' do
-          get :index, params: { limit: 1 }
-          expect(assigns(:users)).not_to match_array(users.last)
-        end
-
-        it 'ユーザー一覧のコンポーネントを表示する事' do
-          get :index, params: { limit: 1 }
-          expect_inertia.to render_component 'Admin/Users/Index'
-        end
+      # すべてのユーザが表示される事
+      it 'displays all users' do
+        get :index
+        expect(assigns(:users)).to include(*users)
       end
 
-      context 'params[:limit]がないとき' do
-        # すべてのユーザが表示される事
-        it 'displays all users' do
-          get :index
-          expect(users.size).to eq(2)
-        end
-
-        # ユーザー一覧のコンポーネントを表示する事
-        it 'renders the index component' do
-          get :index
-          expect_inertia.to render_component 'Admin/Users/Index'
-        end
+      # ユーザー一覧のコンポーネントを表示する事
+      it 'renders the index component' do
+        get :index
+        expect_inertia.to render_component 'Admin/Users/Index'
       end
     end
 

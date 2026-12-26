@@ -20,15 +20,26 @@ describe 'admin/users' do
         expect(response.body).to include(admin_user.name)
       end
 
-      it 'limitパラメータが空の場合、全てのユーザーが取得できる事' do
+      it '1ページに収まる場合、全てのユーザーが取得できる事' do
         create_list(:user, 3)
-        expect(assigns(:users).count).to eq(User.count)
+        get '/admin/users'
+        expect(inertia.props[:users].size).to eq(User.count)
+        expect_inertia.to have_props(pagination: { current_page: 1, total_pages: 1 })
       end
 
-      it 'limitパラメータを使ってユーザーの一覧が制限されて取得できる事' do
-        create_list(:user, 3)
-        get '/admin/users', params: { limit: 2 }
-        expect(assigns(:users).count).to eq(2)
+      it '1ページに収まらない場合、ページごとに取得できる事' do
+        create_list(:user, Kaminari.config.default_per_page)
+        get '/admin/users'
+        expect(inertia.props[:users].size).to eq(Kaminari.config.default_per_page)
+
+        get '/admin/users', params: { page: 2 }
+        expect(inertia.props[:users].size).to eq(User.count - Kaminari.config.default_per_page)
+        expect_inertia.to have_props(pagination: { current_page: 2, total_pages: 2 })
+      end
+
+      it '数値でないパラメータを送っても500にならない事' do
+        get '/admin/users', params: { limit: 'abc', page: 'abc' }
+        expect(response).to have_http_status :ok
       end
     end
 
