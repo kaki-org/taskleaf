@@ -38,7 +38,7 @@ class TasksController < ApplicationController
     @task = current_user.tasks.new(task_params)
 
     if @task.save
-      TaskMailer.creation_email(@task).deliver_now
+      TaskMailer.creation_email(@task).deliver_later
       SampleJob.perform_later
       redirect_to @task, notice: "タスク「#{@task.name}」を登録しました。"
     else
