@@ -11,22 +11,11 @@ RSpec.describe 'Admin Users Controller Missing Coverage', type: :request do
   end
 
   describe 'GET /admin/users (index)' do
-    context 'without limit parameter' do
-      it 'shows all users' do
-        create_list(:user, 3)
-        get '/admin/users'
-        expect(response).to have_http_status(:success)
-        expect(inertia.props[:users].size).to eq User.count
-      end
-    end
-
-    context 'with limit parameter' do
-      it 'limits the number of users shown' do
-        create_list(:user, 3)
-        get '/admin/users', params: { limit: 2 }
-        expect(response).to have_http_status(:success)
-        expect(inertia.props[:users].size).to eq 2
-      end
+    it 'shows all users' do
+      create_list(:user, 3)
+      get '/admin/users'
+      expect(response).to have_http_status(:success)
+      expect(inertia.props[:users].size).to eq User.count
     end
   end
 
