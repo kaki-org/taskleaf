@@ -31,9 +31,11 @@ class User < ApplicationRecord
 
   # bcrypt は NUL 文字で例外になるため、ハッシュ化せずに値だけ残して検証エラーにする
   def password=(unencrypted_password)
-    return super unless unencrypted_password.to_s.include?("\0")
-
-    @password = unencrypted_password
+    if unencrypted_password.to_s.include?("\0")
+      @password = unencrypted_password
+    else
+      super
+    end
   end
 
   private
