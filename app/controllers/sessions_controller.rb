@@ -8,9 +8,9 @@ class SessionsController < ApplicationController
   end
 
   def create
-    user = User.find_by(email: session_params[:email])
+    user = User.authenticate_by_credentials(email: session_params[:email], password: session_params[:password])
 
-    if user&.authenticate(session_params[:password])
+    if user
       reset_session
       session[:user_id] = user.id
       redirect_to root_url, notice: I18n.t('login_success')

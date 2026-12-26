@@ -68,6 +68,20 @@ RSpec.describe 'Sessions' do
         expect(session[:user_id]).to be_nil
       end
     end
+
+    context 'NUL文字を含む場合' do
+      it 'パスワードに含まれてもログイン失敗として扱うこと' do
+        post '/login', params: { session: { email: user.email, password: "pass\0word" } }
+        expect(response).to redirect_to login_path
+        expect(session[:user_id]).to be_nil
+      end
+
+      it 'メールアドレスに含まれてもログイン失敗として扱うこと' do
+        post '/login', params: { session: { email: "a\0#{user.email}", password: 'password' } }
+        expect(response).to redirect_to login_path
+        expect(session[:user_id]).to be_nil
+      end
+    end
   end
 
   describe 'DELETE /sessions' do
