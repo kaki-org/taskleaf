@@ -28,14 +28,14 @@ describe 'APIトークンの発行' do
   end
 
   context 'NUL文字を含む場合' do
-    it 'パスワードに含まれても401が返却されること' do
+    it 'パスワードに含まれても400が返却されること' do
       post '/api/v1/session', params: { session: { email: user.email, password: "pass\0word" } }, as: :json
-      expect(response).to have_http_status(:unauthorized)
+      expect(response).to have_http_status(:bad_request)
     end
 
-    it 'メールアドレスに含まれても401が返却されること' do
+    it 'メールアドレスに含まれても400が返却されること' do
       post '/api/v1/session', params: { session: { email: "a\0#{user.email}", password: 'password' } }, as: :json
-      expect(response).to have_http_status(:unauthorized)
+      expect(response).to have_http_status(:bad_request)
     end
   end
 

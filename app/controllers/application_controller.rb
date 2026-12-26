@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
+  include NullCharacterRejectable
+
   MAX_PAGE = 1_000_000
 
   layout 'inertia'

@@ -276,19 +276,18 @@ describe 'admin/users' do
     end
   end
 
-  describe 'NUL文字を含むパスワード' do
-    it '更新せず編集フォームへ戻し、エラーを返すこと' do
-      patch "/admin/users/#{user.id}", params: { user: { password: "pass\0word" } }
-      expect(response).to redirect_to edit_admin_user_path(user)
-      follow_redirect!
-      expect(inertia.props[:errors]).to include(password: ['パスワードに使用できない文字が含まれています'])
-      expect(user.reload.authenticate('password')).to eq user
+  describe 'NUL文字を含む値' do
+    it '更新では400を返し、どの項目も変えないこと' do
+      %i[name email password].each do |attribute|
+        expect { patch "/admin/users/#{user.id}", params: { user: { attribute => "nul\0value" } } }.not_to(change { user.reload.attributes })
+        expect(response).to have_http_status(:bad_request)
+      end
     end
 
-    it '登録せず新規登録フォームへ戻すこと' do
+    it '登録では400を返し、ユーザーを増やさないこと' do
       params = { user: { name: '新規', email: 'nul@example.com', password: "pass\0word" } }
       expect { post '/admin/users', params: params }.not_to change(User, :count)
-      expect(response).to redirect_to new_admin_user_path
+      expect(response).to have_http_status(:bad_request)
     end
   end
 
