@@ -6,12 +6,12 @@ on:
     types: [opened, reopened, synchronize]
   push:
     branches:
-      # develop で実行し、PR から復元できる default branch スコープのキャッシュを作る
-      - develop
+      # main で実行し、PR から復元できる default branch スコープのキャッシュを作る
+      - main
       - staging
 
 concurrency:
-  # push と pull_request を別グループにし、develop → main の PR が develop への push の run をキャンセルしないようにする
+  # push と pull_request を別グループにし、互いの run をキャンセルしないようにする
   group: taskleaf-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
