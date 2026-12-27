@@ -502,6 +502,20 @@ describe Task do
     it 'CSVデータにタスク名が含まれていること' do
       expect(response.body).to include 'CSVテスト用タスク'
     end
+
+    context 'タスクが1ページの件数を超える場合' do
+      before { create_list(:task, Kaminari.config.default_per_page, user: user) }
+
+      it '全件が出力されること' do
+        get tasks_path(format: :csv)
+        expect(CSV.parse(response.body, headers: true).size).to eq user.tasks.count
+      end
+
+      it 'ページ番号を指定しても全件が出力されること' do
+        get tasks_path(format: :csv, page: 2)
+        expect(CSV.parse(response.body, headers: true).size).to eq user.tasks.count
+      end
+    end
   end
 
   describe 'CSVインポート機能' do

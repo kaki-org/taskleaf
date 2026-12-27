@@ -10,10 +10,13 @@ class TasksController < ApplicationController
   MAX_IMPORT_ERRORS = 5
 
   def index
-    @tasks = current_user.tasks.ransack(params[:q]).result(distinct: true).page(page_param)
+    tasks = current_user.tasks.ransack(params[:q]).result(distinct: true)
     respond_to do |format|
-      format.html { render inertia: 'Tasks/Index', props: index_props }
-      format.csv { send_data @tasks.generate_csv, filename: csv_filename }
+      format.html do
+        @tasks = tasks.page(page_param)
+        render inertia: 'Tasks/Index', props: index_props
+      end
+      format.csv { send_data tasks.generate_csv, filename: csv_filename }
     end
   end
 
