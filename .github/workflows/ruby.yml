@@ -79,6 +79,10 @@ jobs:
         run: bundle exec brakeman --no-pager
       - name: rubocop
         run: bundle exec rubocop
+      - name: packwerk
+        run: |
+          bundle exec packwerk validate
+          bundle exec packwerk check
 
       - name: Setup Database
         run: |

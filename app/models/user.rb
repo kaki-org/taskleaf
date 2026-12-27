@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# pack_public: true
+
 class User < ApplicationRecord
   API_TOKEN_LIFETIME = 24.hours
 
