@@ -94,8 +94,9 @@ bundle exec brakeman
 
 ### モジュラーモノリス（Packwerk）
 - `packs/admin/` — 管理者機能を独立パッケージとして分離
-- `packwerk check`で依存関係の違反を検出
+- `packwerk check`で依存関係の違反を検出（CI でも実行）
 - 各パッケージの`package.yml`で`enforce_dependencies: true`を設定
+- パックから参照できるルートの定数は、先頭 5 行以内に`# pack_public: true`を付けたファイルのものだけ（`enforce_privacy: true`）
 
 ### 主要機能
 - **認証**: Railsの`has_secure_password`を使用したセッションベース認証

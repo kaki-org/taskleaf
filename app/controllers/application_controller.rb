@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# pack_public: true
+
 class ApplicationController < ActionController::Base
   include NullCharacterRejectable
 
