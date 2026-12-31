@@ -21,8 +21,8 @@ export default function New({ greeting }: Props) {
       {greeting}
 
       <form onSubmit={submit}>
-        <div className="form-group">
-          <label htmlFor="session_email">メールアドレス</label>
+        <div className="mb-3">
+          <label htmlFor="session_email" className="form-label">メールアドレス</label>
           <input
             type="text"
             id="session_email"
@@ -33,8 +33,8 @@ export default function New({ greeting }: Props) {
             onChange={(e) => form.setData('email', e.target.value)}
           />
         </div>
-        <div className="form-group">
-          <label htmlFor="session_password">パスワード</label>
+        <div className="mb-3">
+          <label htmlFor="session_password" className="form-label">パスワード</label>
           <input
             type="password"
             id="session_password"
