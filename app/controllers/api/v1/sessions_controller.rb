@@ -4,8 +4,11 @@ module Api
   module V1
     # メールアドレスとパスワードを API トークンに引き換える
     class SessionsController < BaseController
+      include ClientIpIdentifiable
+
       skip_before_action :login_required
-      rate_limit to: 10, within: 3.minutes, only: :create, with: -> { render json: { error: 'Too many requests' }, status: :too_many_requests }
+      rate_limit to: 10, within: 3.minutes, by: -> { client_ip }, only: :create,
+                 with: -> { render json: { error: 'Too many requests' }, status: :too_many_requests }
 
       def create
         user = User.authenticate_by_credentials(email: session_params[:email], password: session_params[:password])

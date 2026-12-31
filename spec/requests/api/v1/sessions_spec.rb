@@ -47,5 +47,12 @@ describe 'APIトークンの発行' do
       post '/api/v1/session', params: { session: { email: user.email, password: 'password' } }
       expect(response).to have_http_status(:too_many_requests)
     end
+
+    it 'プロキシのIPではなく利用者のIPで数えること' do
+      expect(Rails.cache).to receive(:increment).with('rate-limit:api/v1/sessions:203.0.113.1', 1, expires_in: 3.minutes)
+
+      post '/api/v1/session', params: { session: { email: user.email, password: 'password' } },
+                              headers: { 'X-Forwarded-For' => '104.22.17.40', 'CF-Connecting-IP' => '203.0.113.1' }
+    end
   end
 end
