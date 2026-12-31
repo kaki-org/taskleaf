@@ -9,6 +9,9 @@ require 'csv'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# database.yml の adapter: turso。接続設定の検証より前に登録しておく
+ActiveRecord::ConnectionAdapters.register('turso', 'Turso::Adapter', File.expand_path('../lib/turso/adapter', __dir__))
+
 module Taskleaf
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -17,7 +20,7 @@ module Taskleaf
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_lib(ignore: %w[assets tasks turso])
 
     # Configuration for the application, engines, and railties goes here.
     #

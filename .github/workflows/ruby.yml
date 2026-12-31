@@ -21,14 +21,11 @@ jobs:
     runs-on: ubuntu-26.04
 
     services:
-      postgres:
-        image: postgres:19.0-alpine
+      # 本番の Turso と同じ libSQL のサーバー。アダプタ（lib/turso）の確認に使う
+      libsql:
+        image: ghcr.io/tursodatabase/libsql-server:v0.24.33
         ports:
-          - 5432:5432
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        options: --health-cmd pg_isready --health-interval 2s --health-timeout 2s --health-retries 15
+          - 18080:8080
 
     steps:
       - uses: Kesin11/actions-timeline@v4
@@ -85,14 +82,20 @@ jobs:
           bundle exec packwerk check
 
       - name: Setup Database
-        run: |
-          cp config/database.yml.github-actions config/database.yml
-          bundle exec rake db:create
-          bundle exec rake db:schema:load
+        run: bundle exec rails db:schema:load
         env:
           RAILS_ENV: test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+
+      # 本番のデプロイと同じ手順で、空の DB にスキーマを作れることを確かめる
+      - name: Prepare production database on libSQL
+        run: |
+          curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18080/health
+          bundle exec rails db:prepare
+          bundle exec rails runner 'User.create!(name: "ci", email: "ci@example.com", password: SecureRandom.hex).tasks.create!(name: "ci"); Task.sole.user.destroy!; exit(Task.none?)'
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE_DUMMY: 1
+          TURSO_DATABASE_URL: http://127.0.0.1:18080
 
       - name: Run RSpec
         run: bundle exec rspec
@@ -102,8 +105,7 @@ jobs:
           LC_ALL: "C.UTF-8"
           LANGUAGE: "ja_JP.UTF-8"
           RAILS_ENV: test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          TURSO_TEST_URL: http://127.0.0.1:18080
           PLAYWRIGHT_CHROMIUM_CHANNEL: 'chromium'
       - name: Codecov
         uses: codecov/codecov-action@v7.2.0

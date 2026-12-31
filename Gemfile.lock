@@ -292,13 +292,6 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pg (1.7.1)
-    pg (1.7.1-aarch64-linux)
-    pg (1.7.1-aarch64-linux-musl)
-    pg (1.7.1-arm64-darwin)
-    pg (1.7.1-x86_64-darwin)
-    pg (1.7.1-x86_64-linux)
-    pg (1.7.1-x86_64-linux-musl)
     playwright-ruby-client (1.66.0)
       base64
       concurrent-ruby (>= 1.1.6)
@@ -461,6 +454,18 @@ GEM
     spring-watcher-listen (2.1.0)
       listen (>= 2.7, < 4.0)
       spring (>= 4)
+    sqlite3 (2.12.0)
+      mini_portile2 (~> 2.8.0)
+    sqlite3 (2.12.0-aarch64-linux-gnu)
+    sqlite3 (2.12.0-aarch64-linux-musl)
+    sqlite3 (2.12.0-arm-linux-gnu)
+    sqlite3 (2.12.0-arm-linux-musl)
+    sqlite3 (2.12.0-arm64-darwin)
+    sqlite3 (2.12.0-x86-linux-gnu)
+    sqlite3 (2.12.0-x86-linux-musl)
+    sqlite3 (2.12.0-x86_64-darwin)
+    sqlite3 (2.12.0-x86_64-linux-gnu)
+    sqlite3 (2.12.0-x86_64-linux-musl)
     thor (1.5.0)
     timeout (0.6.1)
     tsort (0.2.0)
@@ -527,7 +532,6 @@ DEPENDENCIES
   packs-rails
   packwerk (>= 3.2.3)
   packwerk-extensions
-  pg (~> 1.5)
   playwright-ruby-client (= 1.66.0)
   puma (~> 8.0, >= 8.0.2)
   rails (~> 8.1.4)
@@ -545,6 +549,7 @@ DEPENDENCIES
   spring
   spring-commands-rspec
   spring-watcher-listen (~> 2.1.0)
+  sqlite3 (~> 2.1)
   tzinfo-data
   vite_rails (~> 3.11)
   web-console (>= 3.3.0)

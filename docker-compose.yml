@@ -10,9 +10,6 @@ services:
     # platform: linux/x86_64
     environment:
       IMAGE_FILE: ${IMAGE_FILE:-ruby}
-      PGSQL_HOST: pgsql
-      DATABASE_USER: postgres
-      POSTGRES_PASSWORD: secret
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
       BOOTSNAP_CACHE_DIR: '/usr/local/bundle'
       HISTFILE: '/work/app/log/.bash_history'
@@ -34,8 +31,6 @@ services:
     ports:
       - "13000:3000"
     depends_on:
-      pgsql:
-        condition: service_healthy
       redis:
         condition: service_started
       playwright:
@@ -62,24 +57,13 @@ services:
     image: schickling/mailcatcher
     ports:
       - 50080:1080
-  pgsql:
-    image: postgres:19.0-alpine
-    environment:
-      POSTGRES_PASSWORD: secret
-    volumes:
-      # postgres:18+ はデータをメジャーバージョン別サブディレクトリに配置するため
-      # /var/lib/postgresql をマウントする（docker-library/postgres#1259）
-      - pgsql-data:/var/lib/postgresql
+  # 本番の Turso と同じ libSQL のサーバー。lib/turso の spec を動かすときだけ起動する
+  libsql:
+    image: ghcr.io/tursodatabase/libsql-server:v0.24.33
+    profiles: [turso]
     ports:
-      - "5432:5432"
-    # 起動直後や初期化中は接続を受け付けないため、web は healthy になるまで待つ
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
+      - "18080:8080"
 volumes:
-  pgsql-data:
   bundler:
   rails_cache:
   redis-data:

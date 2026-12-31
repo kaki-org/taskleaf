@@ -25,7 +25,7 @@
    ```bash
    make up
    ```
-   これにより、必要なすべてのサービス（web、PostgreSQL、Redisなど）が起動します。
+   これにより、必要なすべてのサービス（web、Redisなど）が起動します。
 
 3. **Railsコンソールの実行**:
    ```bash
@@ -44,14 +44,12 @@ READMEにも記載されているように、Dockerを使用せずにアプリ�
 1. **環境変数の設定**:
    ```bash
    # .envrc
-   export PGSQL_HOST=pgsql.lvh.me
-   export DYLD_LIBRARY_PATH=$(brew --prefix postgresql@14)/lib/postgresql@14
    export REDIS_URL='redis://redis.lvh.me:16379'
    ```
 
-2. **データベースとRedisの起動**:
+2. **Redisの起動**:
    ```bash
-   docker compose up -d db redis
+   docker compose up -d redis
    ```
 
 3. **初期セットアップ**:
@@ -194,7 +192,7 @@ make rubocop ARG="--auto-correct"
 
 #### データベース
 
-このプロジェクトはデータベースとしてPostgreSQL 17.5を使用しています。スキーマにはタスク、ユーザー、連絡先、およびActive Storageのテーブルが含まれています。
+このプロジェクトはデータベースとしてSQLite（本番は Turso）を使用しています。スキーマにはタスク、ユーザー、連絡先、およびActive Storageのテーブルが含まれています。
 
 #### バックグラウンド処理
 

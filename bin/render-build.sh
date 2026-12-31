@@ -19,5 +19,6 @@ node -e '
 bundle install
 bundle exec rails assets:precompile
 
-echo "db:migrate"
-bundle exec rails db:migrate
+# 空の DB には schema.rb を読み込み、既存の DB にはマイグレーションを流す
+echo "db:prepare"
+bundle exec rails db:prepare
