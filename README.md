@@ -16,7 +16,6 @@
 [![codecov](https://codecov.io/gh/kakikubo/taskleaf/graph/badge.svg?token=JXU7YSO6G1)](https://codecov.io/gh/kakikubo/taskleaf)
 [![Ruby](https://img.shields.io/badge/ruby-4.1.0-blue.svg)](https://www.ruby-lang.org/)
 [![Rails](https://img.shields.io/badge/rails-8.1.0-blue.svg)](https://rubyonrails.org/)
-[![Valkey](https://img.shields.io/badge/valkey-8.1.1-blue.svg)](https://github.com/valkey-io/valkey)
 [![Turso](https://img.shields.io/badge/turso-libSQL-blue.svg)](https://turso.tech)
 
 ## Environments
@@ -52,18 +51,7 @@ TURSO_TEST_URL=http://127.0.0.1:18080 bundle exec rspec spec/lib/turso
 
 ## ローカル開発環境の整備
 
-Dockerを使わない場合は以下の通り
-
-```bash
-# .envrc
-export REDIS_URL='redis://redis.lvh.me:16379'
-```
-
-redisは起動しておく
-
-```bash
-docker compose up -d redis
-```
+Dockerを使わない場合は以下の通り。DB は SQLite なので、起動しておくサービスや環境変数は不要
 
 初回は`bin/setup`を叩く
 
@@ -75,12 +63,6 @@ bin/setup
 
 ```bash
 bundle exec rails s
-```
-
-rubymineの場合は環境変数に以下を指定しておく
-
-```plain
-REDIS_PORT=16379
 ```
 
 ## API の認証

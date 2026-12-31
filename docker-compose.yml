@@ -10,7 +10,6 @@ services:
     # platform: linux/x86_64
     environment:
       IMAGE_FILE: ${IMAGE_FILE:-ruby}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
       BOOTSNAP_CACHE_DIR: '/usr/local/bundle'
       HISTFILE: '/work/app/log/.bash_history'
       TZ: 'Asia/Tokyo'
@@ -31,8 +30,6 @@ services:
     ports:
       - "13000:3000"
     depends_on:
-      redis:
-        condition: service_started
       playwright:
         condition: service_started
     tmpfs:
@@ -46,13 +43,6 @@ services:
     # Chromium が共有メモリ不足でクラッシュしないよう拡張する
     ipc: host
 
-  redis:
-    image: valkey/valkey:8.1.1-alpine3.21
-    ports:
-      - "16379:6379"
-    command: redis-server --appendonly yes
-    volumes:
-      - redis-data:/data
   mailcatcher:
     image: schickling/mailcatcher
     ports:
@@ -66,5 +56,3 @@ services:
 volumes:
   bundler:
   rails_cache:
-  redis-data:
-    driver: local

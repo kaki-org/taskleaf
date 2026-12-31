@@ -46,7 +46,6 @@ class TasksController < ApplicationController
 
     if @task.save
       TaskMailer.creation_email(@task).deliver_later
-      SampleJob.perform_later
       redirect_to @task, notice: "タスク「#{@task.name}」を登録しました。"
     else
       redirect_to new_task_url, inertia: { errors: @task.errors.to_hash(true) }

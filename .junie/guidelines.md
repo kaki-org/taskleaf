@@ -25,7 +25,7 @@
    ```bash
    make up
    ```
-   これにより、必要なすべてのサービス（web、Redisなど）が起動します。
+   これにより、必要なすべてのサービス（web、Playwrightなど）が起動します。
 
 3. **Railsコンソールの実行**:
    ```bash
@@ -41,23 +41,12 @@
 
 READMEにも記載されているように、Dockerを使用せずにアプリケーションを実行することもできます：
 
-1. **環境変数の設定**:
-   ```bash
-   # .envrc
-   export REDIS_URL='redis://redis.lvh.me:16379'
-   ```
-
-2. **Redisの起動**:
-   ```bash
-   docker compose up -d redis
-   ```
-
-3. **初期セットアップ**:
+1. **初期セットアップ**:
    ```bash
    bin/setup
    ```
 
-4. **Railsサーバーの起動**:
+2. **Railsサーバーの起動**:
    ```bash
    bundle exec rails s
    ```
@@ -196,7 +185,7 @@ make rubocop ARG="--auto-correct"
 
 #### バックグラウンド処理
 
-このプロジェクトはバックグラウンドジョブ処理のためにRedisを使用したSidekiqを使用しています。
+タスク作成時の通知メールは Active Job（`deliver_later`）で送信します。キューのアダプタは既定の `:async` で、ジョブはプロセスのメモリ上にだけ保持されるため、再起動すると未処理のジョブは失われます。
 
 #### フロントエンド
 
