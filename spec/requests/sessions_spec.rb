@@ -84,6 +84,55 @@ RSpec.describe 'Sessions' do
     end
   end
 
+  describe 'ログイン後のパスワード変更' do
+    let(:user) { create(:admin, password: 'password') }
+    let(:other_browser) { open_session }
+
+    before do
+      [self, other_browser].each do |browser|
+        browser.post '/login', params: { session: { email: user.email, password: 'password' } }
+      end
+    end
+
+    context '自分のパスワードを変更した場合' do
+      before do
+        patch "/admin/users/#{user.id}", params: { user: { password: 'newpassword', password_confirmation: 'newpassword' } }
+      end
+
+      it 'ほかのブラウザはログイン画面へリダイレクトされること' do
+        other_browser.get '/tasks'
+        expect(other_browser.response.location).to eq login_url
+      end
+
+      it '変更したブラウザはログインしたままであること' do
+        get '/tasks'
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'ほかの管理者がパスワードを変更した場合' do
+      it '変更されたユーザーだけがログイン画面へリダイレクトされること' do
+        admin = create(:admin, password: 'password')
+        post '/login', params: { session: { email: admin.email, password: 'password' } }
+        patch "/admin/users/#{user.id}", params: { user: { password: 'newpassword', password_confirmation: 'newpassword' } }
+
+        get '/tasks'
+        expect(response).to have_http_status(:ok)
+        other_browser.get '/tasks'
+        expect(other_browser.response.location).to eq login_url
+      end
+    end
+
+    context 'パスワード以外を変更した場合' do
+      it 'ほかのブラウザもログインしたままであること' do
+        patch "/admin/users/#{user.id}", params: { user: { name: '新しい名前' } }
+
+        other_browser.get '/tasks'
+        expect(other_browser.response).to have_http_status(:ok)
+      end
+    end
+  end
+
   describe 'DELETE /sessions' do
     let(:user) { create(:user, email: 'admin@example.com', password: 'password') }
 

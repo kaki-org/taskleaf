@@ -18,7 +18,17 @@ class ApplicationController < ActionController::Base
   private
 
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    return unless session[:user_id]
+
+    @current_user ||= User.find_by(id: session[:user_id])&.then do |user|
+      user if user.session_fingerprint == session[:user_fingerprint]
+    end
+  end
+
+  # パスワードを変えると user_fingerprint が合わなくなり、発行済みのセッションは無効になる
+  def store_user_in_session(user)
+    session[:user_id] = user.id
+    session[:user_fingerprint] = user.session_fingerprint
   end
 
   # 桁あふれする値を渡すと OFFSET が bigint に収まらず 500 になるため、上限を設ける

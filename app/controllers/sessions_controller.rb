@@ -12,7 +12,7 @@ class SessionsController < ApplicationController
 
     if user
       reset_session
-      session[:user_id] = user.id
+      store_user_in_session(user)
       redirect_to root_url, notice: I18n.t('login_success')
     else
       redirect_to login_url, alert: I18n.t('login_failed')
