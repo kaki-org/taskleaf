@@ -8,7 +8,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="app-title navbar navbar-expand-md navbar-light bg-light">
+      <div className="app-title navbar navbar-expand-md bg-light">
         <div className="navbar-brand">Taskleaf</div>
 
         <ul className="navbar-nav ms-auto">

@@ -49,7 +49,7 @@ export default function Index({ tasks, pagination, entries_info: entriesInfo, qu
       <h1>タスク一覧</h1>
 
       <form className="mb-5" onSubmit={submitSearch}>
-        <div className="form-group row">
+        <div className="row mb-3">
           <label htmlFor="q_name_cont" className="col-sm-2 col-form-label">名称</label>
           <div className="col-sm-10">
             <input
@@ -61,7 +61,7 @@ export default function Index({ tasks, pagination, entries_info: entriesInfo, qu
             />
           </div>
         </div>
-        <div className="form-group row">
+        <div className="row mb-3">
           <label htmlFor="q_created_at_gteq" className="col-sm-2 col-form-label">登録日時</label>
           <div className="col-sm-10">
             <input
@@ -73,7 +73,7 @@ export default function Index({ tasks, pagination, entries_info: entriesInfo, qu
             />
           </div>
         </div>
-        <div className="form-group">
+        <div className="mb-3">
           <input type="submit" value="検索" className="btn btn-outline-primary" />
         </div>
       </form>
@@ -85,7 +85,7 @@ export default function Index({ tasks, pagination, entries_info: entriesInfo, qu
         {entriesInfo}
 
         <table className="table table-hover">
-          <thead className="thead-default">
+          <thead className="table-light">
             <tr>
               <th><SortLink field="name" label="名称" sort={query.s} /></th>
               <th><SortLink field="created_at" label="登録日時" sort={query.s} /></th>
