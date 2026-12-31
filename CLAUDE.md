@@ -105,7 +105,7 @@ bundle exec brakeman
 - **ファイルアップロード**: タスク画像用のActive Storage
 - **CSV操作**: Taskモデルでのカスタムインポート/エクスポート機能
 - **メール**: タスク作成通知付きのActionMailer
-- **バックグラウンドジョブ**: SampleJobとのSidekiq統合
+- **バックグラウンドジョブ**: Active Job の既定アダプタ `:async` を使用（プロセスを再起動すると未処理のジョブは失われる）
 - **国際化**: 日本語ロケールサポート（`config.i18n.default_locale = :ja`）
 
 ### フロントエンド
@@ -116,7 +116,6 @@ bundle exec brakeman
 
 ### データベース
 - **PostgreSQL**: プライマリデータベース
-- **Redis**: バックグラウンドジョブ処理用
 - **Active Storage**: ファイル添付
 
 ### テストスタック
@@ -129,7 +128,7 @@ bundle exec brakeman
 
 ### 開発環境
 プロジェクトはローカルとDockerベースの開発の両方をサポートしています：
-- PostgreSQL、Redis、Mailcatcherサービスを含むDocker Compose
+- PostgreSQL、Mailcatcherサービスを含むDocker Compose
 - Dockerコマンドのショートカット用のMakefile
 - 自動テスト実行用のGuard
 - http://lvh.me:50080 でのメールテスト用Mailcatcher
@@ -173,5 +172,5 @@ bundle exec brakeman
 ### 設定
 - デフォルトロケールとしての日本語
 - config/environments/での環境固有設定
-- データベースとRedis接続用のDocker環境変数
+- データベース接続用のDocker環境変数
 - モダンなJavaScript/CSSワークフロー用に設定されたアセットパイプライン

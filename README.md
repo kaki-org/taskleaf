@@ -16,7 +16,6 @@
 [![codecov](https://codecov.io/gh/kakikubo/taskleaf/graph/badge.svg?token=JXU7YSO6G1)](https://codecov.io/gh/kakikubo/taskleaf)
 [![Ruby](https://img.shields.io/badge/ruby-4.1.0-blue.svg)](https://www.ruby-lang.org/)
 [![Rails](https://img.shields.io/badge/rails-8.1.0-blue.svg)](https://rubyonrails.org/)
-[![Valkey](https://img.shields.io/badge/valkey-8.1.1-blue.svg)](https://github.com/valkey-io/valkey)
 [![PostgreSQL](https://img.shields.io/badge/postgresql-18.4-blue.svg)](https://www.postgresql.org)
 
 ## Environments
@@ -35,13 +34,12 @@ Dockerを使わない場合は以下の通り
 # .envrc
 export PGSQL_HOST=pgsql.lvh.me
 export DYLD_LIBRARY_PATH=$(brew --prefix postgresql@14)/lib/postgresql@14
-export REDIS_URL='redis://redis.lvh.me:16379'
 ```
 
-dbとredisは起動しておく
+DBは起動しておく
 
 ```bash
-docker compose up -d db redis
+docker compose up -d pgsql
 ```
 
 初回は`bin/setup`を叩く
@@ -59,7 +57,7 @@ bundle exec rails s
 rubymineの場合は環境変数に以下を指定しておく
 
 ```plain
-REDIS_PORT=16379;PGSQL_HOST=pgsql.lvh.me
+PGSQL_HOST=pgsql.lvh.me
 ```
 
 ## トラブルシューティング
@@ -78,7 +76,7 @@ Error: in 18+, these Docker images are configured to store database data in a
 
 ```bash
 docker compose down -v            # pgsql-data を含むボリュームを破棄
-docker compose up -d pgsql redis
+docker compose up -d pgsql
 RAILS_ENV=development bundle exec rails db:setup
 ```
 
