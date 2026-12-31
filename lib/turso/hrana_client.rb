@@ -29,8 +29,6 @@ module Turso
 
     def close
       @http&.finish if @http&.started?
-    rescue IOError
-      nil
     ensure
       @http = nil
     end

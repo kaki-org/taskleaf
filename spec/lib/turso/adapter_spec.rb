@@ -105,6 +105,39 @@ RSpec.describe 'Turso::Adapter', if: ENV['TURSO_TEST_URL'].present? do
     end
   end
 
+  it '複数の文をまとめて実行できること' do
+    fixtures = { 'turso_owners' => [{ id: 1, email: 'a@example.com' }, { id: 2, email: 'b@example.com' }] }
+    connection.insert_fixtures_set(fixtures, ['turso_owners'])
+
+    expect(owner_class.order(:id).pluck(:email)).to eq %w[a@example.com b@example.com]
+  end
+
+  it 'ほかの書き込みと競合したら StatementTimeout にすること' do
+    allow(connection.raw_connection).to receive(:execute).and_wrap_original do |original, sql, *args|
+      raise Turso::BusyError, 'database is locked' if sql.include?('COUNT')
+
+      original.call(sql, *args)
+    end
+
+    expect { owner_class.count }.to raise_error(ActiveRecord::StatementTimeout)
+  end
+
+  it 'fork した子プロセスでは親の接続を捨ててつなぎ直すこと' do
+    create_owner
+    connection.discard!
+
+    expect(connection).not_to be_connected
+    connection.reconnect!
+    expect(owner_class.count).to eq 1
+  end
+
+  it 'ファイルの SQLite と異なる点を正しく答えること' do
+    expect(connection).to be_database_exists
+    expect(connection).to be_supports_concurrent_connections
+    expect(connection.encoding).to eq 'UTF-8'
+    expect { connection.class.dbconsole(nil) }.to raise_error(NotImplementedError)
+  end
+
   it 'データを保ったままカラムを変更できること' do
     owner = create_owner
     item_class.create!(owner_id: owner.id, name: 'item')
