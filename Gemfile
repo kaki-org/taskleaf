@@ -12,8 +12,6 @@ gem 'rails', '~> 8.1.4'
 gem 'puma', '~> 8.0', '>= 8.0.2'
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
 gem 'jbuilder', '~> 2.15'
-# Use Redis adapter to run Action Cable in production
-# gem 'redis', '~> 4.0'
 # Use ActiveModel has_secure_password
 gem 'bcrypt', '~> 3.1.22'
 gem 'csv'
@@ -72,7 +70,6 @@ gem 'tzinfo-data', platforms: %i[windows jruby]
 gem 'kaminari'
 gem 'rails_autolink' # TODO : rinkuに置き換えたい
 gem 'ransack'
-gem 'sidekiq', '>= 8.0.1'
 
 gem 'pg', '~> 1.5'
 

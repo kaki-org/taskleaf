@@ -25,7 +25,7 @@
    ```bash
    make up
    ```
-   これにより、必要なすべてのサービス（web、PostgreSQL、Redisなど）が起動します。
+   これにより、必要なすべてのサービス（web、PostgreSQLなど）が起動します。
 
 3. **Railsコンソールの実行**:
    ```bash
@@ -46,12 +46,11 @@ READMEにも記載されているように、Dockerを使用せずにアプリ�
    # .envrc
    export PGSQL_HOST=pgsql.lvh.me
    export DYLD_LIBRARY_PATH=$(brew --prefix postgresql@14)/lib/postgresql@14
-   export REDIS_URL='redis://redis.lvh.me:16379'
    ```
 
-2. **データベースとRedisの起動**:
+2. **データベースの起動**:
    ```bash
-   docker compose up -d db redis
+   docker compose up -d pgsql
    ```
 
 3. **初期セットアップ**:
@@ -198,7 +197,7 @@ make rubocop ARG="--auto-correct"
 
 #### バックグラウンド処理
 
-このプロジェクトはバックグラウンドジョブ処理のためにRedisを使用したSidekiqを使用しています。
+タスク作成時の通知メールは Active Job（`deliver_later`）で送信します。キューのアダプタは既定の `:async` で、ジョブはプロセスのメモリ上にだけ保持されるため、再起動すると未処理のジョブは失われます。
 
 #### フロントエンド
 
