@@ -14,7 +14,7 @@ RSpec.describe ApplicationController, type: :controller do
       let(:user) { create(:user) }
 
       before do
-        session[:user_id] = user.id
+        save_user_session user
       end
 
       it 'returns the user' do
@@ -24,6 +24,16 @@ RSpec.describe ApplicationController, type: :controller do
       it 'memoizes the user' do
         expect(User).to receive(:find_by).once.and_return(user)
         2.times { controller.send(:current_user) }
+      end
+    end
+
+    context 'when user_fingerprint is not in session' do
+      before do
+        session[:user_id] = create(:user).id
+      end
+
+      it 'returns nil' do
+        expect(controller.send(:current_user)).to be_nil
       end
     end
 
@@ -49,7 +59,7 @@ RSpec.describe ApplicationController, type: :controller do
       let(:user) { create(:user) }
 
       before do
-        session[:user_id] = user.id
+        save_user_session user
       end
 
       it 'allows access' do

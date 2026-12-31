@@ -7,7 +7,7 @@ class User < ApplicationRecord
 
   has_secure_password
   # パスワードを変えると、発行済みの API トークンも無効になる
-  generates_token_for(:api, expires_in: API_TOKEN_LIFETIME) { password_salt&.last(10) }
+  generates_token_for(:api, expires_in: API_TOKEN_LIFETIME) { session_fingerprint }
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false }
@@ -24,5 +24,10 @@ class User < ApplicationRecord
 
   def self.authenticate_by_credentials(email:, password:)
     authenticate_by(email: email.to_s, password: password.to_s)
+  end
+
+  # パスワードを変えるたびに変わる値。ログイン後にパスワードが変わったかどうかの照合に使う
+  def session_fingerprint
+    password_salt&.last(10)
   end
 end
