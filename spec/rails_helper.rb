@@ -67,13 +67,10 @@ RSpec.configure do |config|
   # Filter lines from Rails gems in backtraces.
   config.filter_rails_from_backtrace!
 
-  Capybara.register_driver(:playwright) do |app|
-    channel = ENV['PLAYWRIGHT_CHROMIUM_CHANNEL'] || 'chrome'
-    Capybara::Playwright::Driver.new(app, channel:, viewport: { width: 1400, height: 1400 })
-  end
-  # Docker 環境では別コンテナのブラウザサーバーに接続する
-  # driven_by :playwright はドライバーを登録し直すため、接続先は driven_by の options で渡す
-  playwright_options = {}
+  # driven_by :playwright はドライバーを登録し直すため、ドライバーの設定は driven_by の options で渡す
+  # channel を省くと、headless では Chromium 本体ではなく Headless Shell が起動する
+  playwright_options = { channel: ENV.fetch('PLAYWRIGHT_CHROMIUM_CHANNEL', 'chromium') }
+  # Docker 環境では別コンテナのブラウザサーバーに接続する（channel は devenv/playwright/launch-server.json で指定する）
   if ENV['PLAYWRIGHT_BROWSER_SERVER_URL']
     playwright_options[:browser_server_endpoint_url] = ENV['PLAYWRIGHT_BROWSER_SERVER_URL']
     # ブラウザ側のコンテナからテスト用サーバーへ到達できるようにする
