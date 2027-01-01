@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 class SessionsController < ApplicationController
+  include ClientIpIdentifiable
+
   skip_before_action :login_required
+  rate_limit to: 10, within: 3.minutes, by: -> { client_ip }, only: :create, with: -> { redirect_to login_url, alert: I18n.t('login_rate_limited') }
 
   def new
     render inertia: 'Sessions/New', props: { greeting: I18n.t('hello') }

@@ -69,6 +69,53 @@ RSpec.describe 'Sessions' do
       end
     end
 
+    context 'ログインを繰り返し試行した場合' do
+      # テスト環境の cache_store は null_store で回数を数えないため、数えられるストアに処理を移す
+      let(:store) { ActiveSupport::Cache::MemoryStore.new }
+
+      before { allow(Rails.cache).to receive(:increment) { |*args, **options| store.increment(*args, **options) } }
+
+      def attempt_login(password, headers = {})
+        post '/login', params: { session: { email: user.email, password: } }, headers:
+      end
+
+      it '10回目までは正しいパスワードでログインできること' do
+        9.times { attempt_login('invalid_password') }
+        attempt_login('password')
+
+        expect(response).to redirect_to root_path
+        expect(session[:user_id]).to eq user.id
+      end
+
+      it '11回目は正しいパスワードでも拒否し、ログイン画面へ戻すこと' do
+        10.times { attempt_login('invalid_password') }
+        attempt_login('password')
+
+        expect(response).to redirect_to login_path
+        expect(flash[:alert]).to eq I18n.t('login_rate_limited')
+        expect(session[:user_id]).to be_nil
+      end
+
+      it '3分経つと再びログインできること' do
+        10.times { attempt_login('invalid_password') }
+
+        travel(3.minutes + 1.second) { attempt_login('password') }
+
+        expect(session[:user_id]).to eq user.id
+      end
+
+      it '同じプロキシを経由していても、利用者のIPごとに数えること' do
+        proxy = { 'X-Forwarded-For' => '104.22.17.40' }
+        10.times { attempt_login('invalid_password', proxy.merge('CF-Connecting-IP' => '203.0.113.1')) }
+
+        attempt_login('password', proxy.merge('CF-Connecting-IP' => '203.0.113.1'))
+        expect(session[:user_id]).to be_nil
+
+        attempt_login('password', proxy.merge('CF-Connecting-IP' => '203.0.113.2'))
+        expect(session[:user_id]).to eq user.id
+      end
+    end
+
     context 'NUL文字を含む場合' do
       it 'パスワードに含まれても400を返しログインさせないこと' do
         post '/login', params: { session: { email: user.email, password: "pass\0word" } }
