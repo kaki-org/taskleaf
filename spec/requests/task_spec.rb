@@ -470,6 +470,50 @@ describe Task do
     end
   end
 
+  describe '一覧の並び順' do
+    include_context 'userでログイン済みの時'
+
+    let(:user) { create(:user, email: 'sort@example.com', password: 'password') }
+
+    def listed_ids(params = {})
+      get tasks_path, params: params
+      inertia.props[:tasks].pluck(:id)
+    end
+
+    context '作成日時の異なるタスクがある場合' do
+      let!(:newest) { create(:task, user:, name: 'B', created_at: 1.day.from_now) }
+      let!(:oldest) { create(:task, user:, name: 'C', created_at: 1.year.ago) }
+
+      it '並び替えの指定がなければ新しいタスクが先頭、古いタスクが末尾に出ること' do
+        ids = listed_ids
+        expect(ids.first).to eq newest.id
+        expect(ids.last).to eq oldest.id
+      end
+
+      it '並び替えの指定があればそちらを優先すること' do
+        expect(listed_ids(q: { s: 'created_at asc' }).first).to eq oldest.id
+      end
+
+      it '並び替えに使えない項目を指定されたら既定の並び順にすること' do
+        expect(listed_ids(q: { s: 'user_id asc' }).first).to eq newest.id
+      end
+    end
+
+    context '名称も作成日時も同じタスクが複数ページにわたる場合' do
+      before do
+        user.tasks.destroy_all
+        create_list(:task, Kaminari.config.default_per_page + 5, user:, name: '同名', created_at: Time.zone.local(2026, 1, 1))
+      end
+
+      [nil, 'name asc', 'name desc', 'created_at asc', 'created_at desc'].each do |sort|
+        it "#{sort || '指定なし'}の並び順で、全ページを通して id の大きい順に重複も抜けもなく出ること" do
+          ids = [1, 2].flat_map { |page| listed_ids({ page:, q: { s: sort }.compact }) }
+          expect(ids).to eq described_class.where(user:).ids.sort.reverse
+        end
+      end
+    end
+  end
+
   describe '一覧のページ番号' do
     include_context 'userでログイン済みの時'
 

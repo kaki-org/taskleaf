@@ -34,7 +34,7 @@ RSpec.describe 'タスク画面', :js do
 
     context 'ページネーションの場合' do
       it 'ページ2へ遷移してもページ全体がリロードされない' do
-        expect(page).to have_content('タスク01')
+        expect(page).to have_content('タスク25')
         # フルリロードされると消える目印を置き、Inertia の画面遷移であることを確かめる
         page.execute_script('window.inertiaVisitMarker = true')
 
@@ -43,7 +43,7 @@ RSpec.describe 'タスク画面', :js do
         end
 
         expect(page).to have_current_path(/page=2/)
-        expect(page).to have_content('タスク21')
+        expect(page).to have_content('タスク05')
         expect(page.evaluate_script('window.inertiaVisitMarker')).to be true
       end
     end
@@ -95,7 +95,7 @@ RSpec.describe 'タスク画面', :js do
     before { visit tasks_path }
 
     it 'タスク名をクリックすると詳細ページに遷移する' do
-      task = user.tasks.first
+      task = user.tasks.recent.first
       click_link task.name
 
       expect(page).to have_current_path(task_path(task))
@@ -104,7 +104,7 @@ RSpec.describe 'タスク画面', :js do
     end
 
     it '編集リンクをクリックすると編集ページに遷移する' do
-      task = user.tasks.first
+      task = user.tasks.recent.first
       within("##{dom_id(task)}") do
         click_link '編集'
       end
@@ -117,7 +117,7 @@ RSpec.describe 'タスク画面', :js do
   describe 'タスク削除' do
     it '削除確認画面から削除するとタスク一覧に遷移しフラッシュが表示される' do
       visit tasks_path
-      task = user.tasks.first
+      task = user.tasks.recent.first
       task_name = task.name
 
       within("##{dom_id(task)}") do
@@ -145,7 +145,7 @@ RSpec.describe 'タスク画面', :js do
   describe 'フラッシュメッセージの自動非表示', skip: 'フラッシュの自動非表示は5秒後のため、テストでは時間がかかる' do
     it 'フラッシュメッセージが5秒後に自動で消える' do
       visit tasks_path
-      task = user.tasks.first
+      task = user.tasks.recent.first
       task_name = task.name
 
       # 削除を実行

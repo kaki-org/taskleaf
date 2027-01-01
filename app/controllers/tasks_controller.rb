@@ -10,10 +10,11 @@ class TasksController < ApplicationController
   MAX_IMPORT_ERRORS = 5
 
   def index
-    tasks = current_user.tasks.ransack(params[:q]).result(distinct: true)
+    tasks = current_user.tasks.ransack(params[:q]).result
     respond_to do |format|
       format.html do
-        @tasks = tasks.page(page_param)
+        # 並び替えの指定があればその後ろに付くので、同じ値の行もページ間で順序が変わらない
+        @tasks = tasks.recent.page(page_param)
         render inertia: 'Tasks/Index', props: index_props
       end
       format.csv { send_data tasks.generate_csv, filename: csv_filename }

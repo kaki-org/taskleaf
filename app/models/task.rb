@@ -18,7 +18,8 @@ class Task < ApplicationRecord
     end
   end
 
-  scope :recent, -> { order(created_at: :desc) }
+  # 同じ日時のタスクも順序が決まるよう、最後に id で並べる
+  scope :recent, -> { order(created_at: :desc, id: :desc) }
 
   class << self
     def csv_attributes
