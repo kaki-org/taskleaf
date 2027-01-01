@@ -470,6 +470,30 @@ describe Task do
     end
   end
 
+  describe '画像として使えないファイルの添付' do
+    include_context 'userでログイン済みの時'
+
+    let(:user) { create(:user, email: 'image@example.com', password: 'password') }
+    let(:png) { fixture_file_upload('spec/factories/redkaki.png', 'image/png') }
+    let(:text) { Rack::Test::UploadedFile.new(StringIO.new('hello'), 'text/plain', original_filename: 'a.txt') }
+    let(:message) { '画像はPNG・JPEG・GIFのいずれかを選択してください' }
+
+    it '登録せず、フォームにエラーを表示すること' do
+      expect { post tasks_path, params: { task: { name: '画像', image: text } } }.not_to change(described_class, :count)
+      expect(response).to redirect_to(new_task_url)
+      follow_redirect!
+      expect(CGI.unescapeHTML(response.body)).to include(message)
+    end
+
+    it '更新せず、添付済みの画像を残すこと' do
+      post tasks_path, params: { task: { name: '画像', image: png } }
+      task = user.tasks.find_by!(name: '画像')
+      patch task_path(task), params: { task: { image: text } }
+      expect(response).to redirect_to(edit_task_url(task))
+      expect(described_class.find(task.id).image.filename.to_s).to eq('redkaki.png')
+    end
+  end
+
   describe '一覧のページ番号' do
     include_context 'userでログイン済みの時'
 

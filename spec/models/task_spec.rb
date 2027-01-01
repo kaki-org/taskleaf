@@ -23,6 +23,60 @@ RSpec.describe Task do
     end
   end
 
+  describe '画像の検証' do
+    let(:task) { build(:task) }
+    let(:png) { Rails.root.join('spec/factories/redkaki.png').binread }
+
+    def attach(content, filename, content_type)
+      task.image.attach(io: StringIO.new(content), filename:, content_type:)
+    end
+
+    it 'PNG・JPEG・GIFを添付できること' do
+      { 'a.png' => png, 'a.jpg' => "\xFF\xD8\xFF\xE0".b, 'a.gif' => 'GIF89a' }.each do |filename, content|
+        attach(content, filename, 'application/octet-stream')
+        expect(task).to be_valid, filename
+      end
+    end
+
+    it '画像以外のファイルは添付できないこと' do
+      attach('hello', 'a.txt', 'text/plain')
+      expect(task).not_to be_valid
+      expect(task.errors[:image]).to eq(['はPNG・JPEG・GIFのいずれかを選択してください'])
+    end
+
+    it '拡張子と種類をPNGに偽装した実行ファイルは添付できないこと' do
+      attach("\x7FELF\x02\x01\x01".b.ljust(64, "\0"), 'a.png', 'image/png')
+      expect(task).not_to be_valid
+    end
+
+    it 'SVGは添付できないこと' do
+      attach('<svg xmlns="http://www.w3.org/2000/svg"></svg>', 'a.svg', 'image/svg+xml')
+      expect(task).not_to be_valid
+    end
+
+    it '5MBちょうどは添付でき、1バイトでも超えると添付できないこと' do
+      attach(png.ljust(5.megabytes, "\0"), 'a.png', 'image/png')
+      expect(task).to be_valid
+
+      attach(png.ljust(5.megabytes + 1, "\0"), 'a.png', 'image/png')
+      expect(task).not_to be_valid
+      expect(task.errors[:image]).to eq(['は5MB以下にしてください'])
+    end
+
+    it '署名付きIDで渡したファイルも中身の種類で検証すること' do
+      blob = ActiveStorage::Blob.create_before_direct_upload!(filename: 'a.png', byte_size: 64, checksum: 'x', content_type: 'image/png')
+      blob.service.upload(blob.key, StringIO.new("\x7FELF\x02\x01\x01".b.ljust(64, "\0")))
+      task.image = blob.signed_id
+      expect(task).not_to be_valid
+    end
+
+    it '制限を加える前に添付された画像があっても、名称を変更できること' do
+      attach('hello', 'a.txt', 'text/plain')
+      task.save!(validate: false)
+      expect(described_class.find(task.id).update(name: '変更後')).to be(true)
+    end
+  end
+
   describe 'associations' do
     let(:user) { create(:user) }
     let(:tasks) { create_list(:task, 2, user:, name: 'rspec test') }

@@ -3,6 +3,9 @@ import type { FormEvent } from 'react'
 
 import ErrorMessages from '@/components/ErrorMessages'
 
+// Task::IMAGE_CONTENT_TYPES と合わせる
+const IMAGE_ACCEPT = 'image/png,image/jpeg,image/gif'
+
 type Props = {
   initialValues: { name: string; description: string }
   method: 'post' | 'patch'
@@ -50,6 +53,7 @@ export default function TaskForm({ initialValues, method, url, submitLabel }: Pr
             type="file"
             id="task_image"
             className="form-control"
+            accept={IMAGE_ACCEPT}
             onChange={(e) => form.setData('image', e.target.files?.[0] ?? null)}
           />
         </div>

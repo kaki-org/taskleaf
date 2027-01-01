@@ -1,11 +1,17 @@
 # frozen_string_literal: true
 
 class Task < ApplicationRecord
+  # 変更するときは TaskForm.tsx の IMAGE_ACCEPT も合わせる
+  IMAGE_CONTENT_TYPES = %w[image/png image/jpeg image/gif].freeze
+  MAX_IMAGE_SIZE = 5.megabytes
+
   # before_validation :set_nameless_name
   validates :name, presence: true
   validates :name, length: { maximum: 30 }
   validate :validate_name_not_including_comma
   validate :validate_not_including_null_character
+  # 制限を加える前に添付された画像があっても名称などを編集できるよう、添付を変えるときだけ検証する
+  validate :validate_image, if: -> { attachment_changes['image'] && image.attached? }
 
   belongs_to :user
   has_one_attached :image
@@ -77,5 +83,11 @@ class Task < ApplicationRecord
     %i[name description].each do |attribute|
       errors.add(attribute, 'に使用できない文字が含まれています') if self[attribute]&.include?("\0")
     end
+  end
+
+  # content_type はファイルの先頭から Active Storage が判定した値で、拡張子を変えた実行ファイルなども弾ける
+  def validate_image
+    errors.add(:image, 'はPNG・JPEG・GIFのいずれかを選択してください') unless image.content_type.in?(IMAGE_CONTENT_TYPES)
+    errors.add(:image, "は#{MAX_IMAGE_SIZE / 1.megabyte}MB以下にしてください") if image.byte_size > MAX_IMAGE_SIZE
   end
 end
