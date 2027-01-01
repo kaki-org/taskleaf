@@ -11,7 +11,8 @@ TaskleafはRuby 4.1.0 / Rails 8.1（`config.load_defaults 8.0`）/ SQLite（本�
 ### ローカル開発（Dockerなし）
 ```bash
 # 初期セットアップ
-bin/setup
+bun install
+bin/setup --skip-server
 
 # 開発サーバーの起動（Rails と Vite の dev server）
 bin/rails server
@@ -135,7 +136,7 @@ bundle exec brakeman
 - Mailcatcherサービスを含むDocker Compose
 - Dockerコマンドのショートカット用のMakefile
 - 自動テスト実行用のGuard
-- http://lvh.me:50080 でのメールテスト用Mailcatcher
+- http://lvh.me:50080 でのメールテスト用Mailcatcher（Rails 側の SMTP 設定がなく、まだ接続していない）
 
 ### ブランチ運用
 - ブランチは `main` のみ。PR は `main` ベースで作る
@@ -144,7 +145,7 @@ bundle exec brakeman
 ### デプロイメント
 - Render.com（PaaS）にデプロイ
 - Turso（DaaS）でホストされるデータベース
-- main/masterブランチへのマージでの自動デプロイ
+- mainブランチへのマージでの自動デプロイ
 
 ## コードパターン
 
