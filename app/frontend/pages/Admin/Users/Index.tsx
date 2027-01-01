@@ -19,7 +19,7 @@ export default function Index({ users, pagination }: Props) {
         <Pagination {...pagination} />
 
         <table className="table table-hover">
-          <thead className="thead-default">
+          <thead className="table-light">
             <tr>
               <th>名前</th>
               <th>メールアドレス</th>

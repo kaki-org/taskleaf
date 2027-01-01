@@ -33,6 +33,7 @@ version-resolver:
   minor:
     labels:
       - 'minor'
+      - 'feature'
   patch:
     labels:
       - 'patch'
@@ -58,7 +59,7 @@ autolabeler:
       - '/(refactor|refactoring)[/-].+/'
   - label: documentation
     branch:
-      - '/doc(umentation)[/-].+/'
+      - '/^docs?(umentation)?[/-].+/'
     files:
       - '*.md'
   - label: enhancement
@@ -68,15 +69,9 @@ autolabeler:
   - label: frontend
     files:
       - 'public/**/*'
-      - 'src/**/*'
+      - 'app/frontend/**/*'
       - 'package.json'
-      - 'yarn.lock'
-      - 'nuxt*'
       - 'tsconfig.json'
-      - '.eslintrc.json'
-  - label: wasm
-    files:
-      - 'wasm/**/*'
   - label: docker
     files:
       - 'docker/**/*'

@@ -44,6 +44,8 @@ module Admin
       # 管理者 2 人が互いの権限を同時に外すと 0 人になりうるが、ロックを取るほどの頻度ではないので許容する
       attributes = @user == current_user ? user_params.except(:admin) : user_params
       if @user.update(attributes)
+        # 自分のパスワードを変えた本人は、ログインし直さずに使い続けられるようにする
+        store_user_in_session(@user) if @user == current_user
         redirect_to admin_user_url(@user), notice: "ユーザー「#{@user.name}」を更新しました"
       else
         redirect_to edit_admin_user_url(@user), inertia: { errors: @user.errors.to_hash(true) }

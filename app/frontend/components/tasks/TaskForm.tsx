@@ -24,8 +24,8 @@ export default function TaskForm({ initialValues, method, url, submitLabel }: Pr
     <>
       <ErrorMessages errors={form.errors} />
       <form onSubmit={submit}>
-        <div className="form-group">
-          <label htmlFor="task_name">名称</label>
+        <div className="mb-3">
+          <label htmlFor="task_name" className="form-label">名称</label>
           <input
             type="text"
             id="task_name"
@@ -34,8 +34,8 @@ export default function TaskForm({ initialValues, method, url, submitLabel }: Pr
             onChange={(e) => form.setData('name', e.target.value)}
           />
         </div>
-        <div className="form-group">
-          <label htmlFor="task_description">詳しい説明</label>
+        <div className="mb-3">
+          <label htmlFor="task_description" className="form-label">詳しい説明</label>
           <textarea
             id="task_description"
             rows={5}
@@ -44,8 +44,8 @@ export default function TaskForm({ initialValues, method, url, submitLabel }: Pr
             onChange={(e) => form.setData('description', e.target.value)}
           />
         </div>
-        <div className="form-group">
-          <label htmlFor="task_image">画像</label>
+        <div className="mb-3">
+          <label htmlFor="task_image" className="form-label">画像</label>
           <input
             type="file"
             id="task_image"

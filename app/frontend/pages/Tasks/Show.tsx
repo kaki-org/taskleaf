@@ -13,7 +13,7 @@ export default function Show({ task }: { task: TaskDetail }) {
       </div>
       <TaskDetailTable task={task} />
 
-      <Link href={`/tasks/${task.id}/edit`} className="btn btn-primary mr-3">編集</Link>{' '}
+      <Link href={`/tasks/${task.id}/edit`} className="btn btn-primary me-3">編集</Link>{' '}
       <Link href={`/tasks/${task.id}/confirm_destroy`} className="btn btn-danger">削除</Link>
     </>
   )

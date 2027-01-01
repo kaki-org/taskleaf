@@ -24,8 +24,8 @@ export default function UserForm({ initialValues, method, url, adminLocked = fal
     <>
       <ErrorMessages errors={form.errors} />
       <form onSubmit={submit}>
-        <div className="form-group">
-          <label htmlFor="user_name">名前</label>
+        <div className="mb-3">
+          <label htmlFor="user_name" className="form-label">名前</label>
           <input
             type="text"
             id="user_name"
@@ -34,8 +34,8 @@ export default function UserForm({ initialValues, method, url, adminLocked = fal
             onChange={(e) => form.setData('name', e.target.value)}
           />
         </div>
-        <div className="form-group">
-          <label htmlFor="user_email">メールアドレス</label>
+        <div className="mb-3">
+          <label htmlFor="user_email" className="form-label">メールアドレス</label>
           <input
             type="text"
             id="user_email"
@@ -44,7 +44,7 @@ export default function UserForm({ initialValues, method, url, adminLocked = fal
             onChange={(e) => form.setData('email', e.target.value)}
           />
         </div>
-        <div className="form-check">
+        <div className="form-check mb-3">
           <label htmlFor="user_admin" className="form-check-label">
             <input
               type="checkbox"
@@ -58,8 +58,8 @@ export default function UserForm({ initialValues, method, url, adminLocked = fal
           </label>
           {adminLocked && <div className="form-text">自分の管理者権限は変更できません</div>}
         </div>
-        <div className="form-group">
-          <label htmlFor="user_password">パスワード</label>
+        <div className="mb-3">
+          <label htmlFor="user_password" className="form-label">パスワード</label>
           <input
             type="password"
             id="user_password"
@@ -68,8 +68,8 @@ export default function UserForm({ initialValues, method, url, adminLocked = fal
             onChange={(e) => form.setData('password', e.target.value)}
           />
         </div>
-        <div className="form-group">
-          <label htmlFor="user_password_confirmation">パスワード(確認)</label>
+        <div className="mb-3">
+          <label htmlFor="user_password_confirmation" className="form-label">パスワード(確認)</label>
           <input
             type="password"
             id="user_password_confirmation"
