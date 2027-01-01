@@ -73,6 +73,9 @@ gem 'ransack'
 # 本番は Turso（libSQL）。接続は lib/turso のアダプタが sqlite3 アダプタを継承して行う（#1913）
 gem 'sqlite3', '~> 2.1'
 
+# 本番の Active Storage の保存先（S3 互換のオブジェクトストレージ。#1964）
+gem 'aws-sdk-s3', '~> 1.251', require: false
+
 # 画面は React (TypeScript) で描画し、Vite でビルドする（#1838）
 gem 'inertia_rails', '~> 3.23'
 gem 'vite_rails', '~> 3.11'

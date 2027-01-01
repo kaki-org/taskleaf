@@ -49,6 +49,20 @@ docker compose --profile turso up -d libsql
 TURSO_TEST_URL=http://127.0.0.1:18080 bundle exec rspec spec/lib/turso
 ```
 
+### 本番の画像の保存先
+
+Render のディスクは再起動やデプロイで消えるため、添付画像は S3 互換のオブジェクトストレージに保存する。バケットは非公開でよい（画像はアプリ経由で配信する）。Render の環境変数に以下を設定する。
+
+| 変数 | 値（Cloudflare R2 の場合） |
+|---|---|
+| `STORAGE_BUCKET` | バケット名 |
+| `STORAGE_ENDPOINT` | `https://<アカウントID>.r2.cloudflarestorage.com` |
+| `STORAGE_ACCESS_KEY_ID` | R2 の API トークンのアクセスキー ID |
+| `STORAGE_SECRET_ACCESS_KEY` | R2 の API トークンのシークレットアクセスキー |
+| `STORAGE_REGION` | 省略可（既定は `auto`。R2 以外ではサービスのリージョンを指定する） |
+
+`STORAGE_BUCKET` がない間はローカルディスクに保存するので、画像は再起動やデプロイで消える。
+
 ## ローカル開発環境の整備
 
 Dockerを使わない場合は以下の通り。DB は SQLite なので、起動しておくサービスや環境変数は不要

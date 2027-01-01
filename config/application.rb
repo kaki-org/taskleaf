@@ -30,5 +30,8 @@ module Taskleaf
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
     config.i18n.default_locale = :ja
+
+    # 画像はアプリ経由で配信する。保存先のホストを CSP の img_src に足さずに済み、バケットも非公開のままにできる
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
   end
 end
