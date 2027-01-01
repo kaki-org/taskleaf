@@ -110,8 +110,7 @@ class TasksController < ApplicationController
     {
       id: task.id,
       name: task.name,
-      # ERB と同じく HTML をエスケープしてから改行とリンクを付ける
-      description_html: helpers.auto_link(helpers.simple_format(ERB::Util.h(task.description), {}, sanitize: false, wrapper_tag: 'div')),
+      description_html: helpers.task_description_html(task.description),
       image_url: task.image.attached? ? url_for(task.image) : nil,
       created_at: task.created_at.to_s,
       updated_at: task.updated_at.to_s
