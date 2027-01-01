@@ -84,7 +84,6 @@ bundle exec brakeman
 ### 主要モデル
 - **User**: `has_secure_password`による認証、多数のタスクを持つ
 - **Task**: 名前/説明を持つメインエンティティ、ユーザーに属し、CSV インポート/エクスポートをサポート
-- **Contact**: 連絡先管理用の追加モデル
 
 ### コントローラー
 - **TasksController**: CSV エクスポート、Ransack による検索、Kaminari によるページネーション機能を持つメインCRUDインターフェース
