@@ -20,6 +20,12 @@ describe 'admin/users' do
         expect(response.body).to include(admin_user.name)
       end
 
+      it '登録日時と更新日時を日本時間で渡す事' do
+        user.update!(created_at: '2026-12-29T15:00:00Z', updated_at: '2026-12-30T13:07:30Z')
+        get '/admin/users'
+        expect(inertia.props[:users].find { |props| props[:id] == user.id }).to include(created_at: '2026/12/30 00:00', updated_at: '2026/12/30 22:07')
+      end
+
       it '1ページに収まる場合、全てのユーザーが取得できる事' do
         create_list(:user, 3)
         get '/admin/users'

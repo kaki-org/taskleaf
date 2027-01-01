@@ -84,7 +84,7 @@ module Admin
     end
 
     def user_props(user)
-      user.slice(:id, :name, :email, :admin).merge(created_at: user.created_at.to_s, updated_at: user.updated_at.to_s)
+      user.slice(:id, :name, :email, :admin).merge(created_at: display_time(user.created_at), updated_at: display_time(user.updated_at))
     end
 
     def require_admin

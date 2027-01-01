@@ -63,6 +63,52 @@ describe Task do
       end
     end
 
+    # 日本時間の 3/13 は、UTC では 3/12 15:00 から 3/13 15:00 まで
+    context '日付の境目の場合' do
+      {
+        '2026-03-12T14:59:59Z' => false,
+        '2026-03-12T15:00:00Z' => true,
+        '2026-03-13T14:59:59Z' => true,
+        '2026-03-13T15:00:00Z' => false
+      }.each do |now, expected|
+        it "#{now} のバースデーメッセージの有無を日本時間で判定する（#{expected}）" do
+          travel_to(Time.iso8601(now)) { get '/tasks' }
+          expect_inertia.to have_props(special_time: expected)
+        end
+      end
+    end
+
+    context '登録日時が UTC と日本時間で別の日になる場合' do
+      let!(:task) { create(:task, name: '日本時間で30日', user:, created_at: '2026-12-29T15:00:00Z', updated_at: '2026-12-30T13:07:30Z') }
+
+      before { create(:task, name: '日本時間で29日', user:, created_at: '2026-12-29T14:59:59Z') }
+
+      it '一覧の登録日時を日本時間で渡すこと' do
+        get '/tasks'
+        expect(inertia.props[:tasks].pluck(:name, :created_at)).to include(
+          ['日本時間で30日', '2026/12/30 00:00'], ['日本時間で29日', '2026/12/29 23:59']
+        )
+      end
+
+      it '詳細の登録日時と更新日時を日本時間で渡すこと' do
+        get task_path(task)
+        expect(inertia.props[:task]).to include(created_at: '2026/12/30 00:00', updated_at: '2026/12/30 22:07')
+      end
+
+      it '登録日時の検索で、日付を日本時間の 0 時として扱うこと' do
+        get '/tasks', params: { q: { created_at_gteq: '2026-12-30' } }
+        names = inertia.props[:tasks].pluck(:name)
+        expect(names).to include('日本時間で30日')
+        expect(names).not_to include('日本時間で29日')
+      end
+
+      it 'CSV の日時を日本時間で出力すること' do
+        get '/tasks.csv'
+        row = CSV.parse(response.body, headers: true).find { |r| r['name'] == '日本時間で30日' }
+        expect(row.to_h).to include('created_at' => '2026-12-30 00:00:00 +0900', 'updated_at' => '2026-12-30 22:07:30 +0900')
+      end
+    end
+
     context '記念日でない日の場合' do
       before do
         travel_to(Time.zone.parse('2026-04-01')) do
