@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'active_support/core_ext/integer/time'
+require_relative '../../lib/smtp_config'
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -58,17 +59,19 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: 'example.com' }
+  # メール内のリンクに使うホスト名。RENDER_EXTERNAL_HOSTNAME は Render が自動で設定する
+  config.action_mailer.default_url_options = { host: ENV.fetch('RENDER_EXTERNAL_HOSTNAME', 'taskleaf-spc0.onrender.com'), protocol: 'https' }
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  # SMTP の環境変数がそろうまではメールを送らない。設定の手順は README の「本番のメール送信」を参照
+  smtp_config = SmtpConfig.new
+  if smtp_config.configured?
+    config.action_mailer.smtp_settings = smtp_config.settings
+  else
+    config.action_mailer.perform_deliveries = false
+    config.after_initialize do
+      Rails.logger.warn("メール送信は無効です。未設定の環境変数: #{smtp_config.missing.join(', ')}")
+    end
+  end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
