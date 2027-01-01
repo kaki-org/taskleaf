@@ -45,6 +45,11 @@ RSpec.describe Task do
         expect(old_task.created_at).to be < new_task.created_at
         expect(described_class.recent.first).to eq(new_task)
       end
+
+      it '作成日時が同じ場合は id の大きい順に並ぶこと' do
+        same_time_task = create(:task, created_at: new_task.created_at)
+        expect(described_class.where(id: [new_task, same_time_task]).recent).to eq [same_time_task, new_task]
+      end
     end
   end
 
