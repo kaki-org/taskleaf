@@ -19,6 +19,13 @@ describe 'APIトークンの発行' do
     end
   end
 
+  context '登録時と大文字・小文字が違うメールアドレスの場合' do
+    it 'トークンが返却されること' do
+      post '/api/v1/session', params: { session: { email: user.email.upcase, password: 'password' } }
+      expect(response).to have_http_status(:created)
+    end
+  end
+
   context 'パスワードが誤っている場合' do
     it '401が返却されること' do
       post '/api/v1/session', params: { session: { email: user.email, password: 'invalid' } }

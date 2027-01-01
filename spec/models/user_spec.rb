@@ -13,9 +13,34 @@ RSpec.describe User do
     it { is_expected.to validate_uniqueness_of(:email).case_insensitive }
     it { is_expected.to validate_length_of(:password).is_at_least(8) }
 
+    it '不正な書式のメールアドレスを拒否すること' do
+      %w[abc @@@ user@ @example.com].each do |email|
+        user = build(:user, email:)
+        expect(user).not_to be_valid, "#{email} は不正な値"
+        expect(user.errors[:email]).to eq ['は不正な値です']
+      end
+    end
+
+    it 'メールアドレスが空のときは、未入力のエラーだけを出すこと' do
+      user = build(:user, email: ' ')
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to eq ['を入力してください']
+    end
+
     it 'パスワードを変えない更新では、パスワードの長さを検証しないこと' do
       user = described_class.find(create(:user).id)
       expect(user.update(name: '変更後の名前')).to be true
+    end
+  end
+
+  describe 'メールアドレスの正規化' do
+    it '前後の空白を除き、小文字で保存すること' do
+      expect(create(:user, email: ' Foo@Example.com ').reload.email).to eq 'foo@example.com'
+    end
+
+    it '検証を省いた保存でも、大文字・小文字だけが違うアドレスを登録できないこと' do
+      create(:user, email: 'foo@example.com')
+      expect { build(:user, email: 'FOO@example.com').save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
 

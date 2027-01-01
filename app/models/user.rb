@@ -9,8 +9,12 @@ class User < ApplicationRecord
   # パスワードを変えると、発行済みの API トークンも無効になる
   generates_token_for(:api, expires_in: API_TOKEN_LIFETIME) { session_fingerprint }
 
+  # 保存する値だけでなく、find_by や authenticate_by の検索条件にも適用される
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
   validates :name, presence: true
-  validates :email, presence: true, uniqueness: { case_sensitive: false }
+  # 空のときは presence のエラーだけを出す
+  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   # allow_nil: パスワードを変えない更新では検証しない
   validates :password, length: { minimum: 8 }, allow_nil: true
   # admin は NOT NULL なので、空文字が nil にキャストされても保存時の 500 ではなくバリデーションエラーにする
