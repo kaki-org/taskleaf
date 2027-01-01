@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## プロジェクト概要
 
-TaskleafはRuby 4.1.0 / Rails 8.1（`config.load_defaults 8.0`）/ PostgreSQLで構築されたタスク管理Webアプリケーションです。「現場で使える Ruby on Rails 5速習実践ガイド」をベースとした学習プロジェクトで、継続的にアップデートされています。ユーザー認証、タスクのCRUD操作、CSV インポート/エクスポート、メール通知をサポートしています。
+TaskleafはRuby 4.1.0 / Rails 8.1（`config.load_defaults 8.0`）/ SQLite（本番は Turso）で構築されたタスク管理Webアプリケーションです。「現場で使える Ruby on Rails 5速習実践ガイド」をベースとした学習プロジェクトで、継続的にアップデートされています。ユーザー認証、タスクのCRUD操作、CSV インポート/エクスポート、メール通知をサポートしています。
 
 ## 開発コマンド
 
@@ -115,7 +115,8 @@ bundle exec brakeman
 - 設計の経緯は `docs/design/1838-inertia-rails.md`
 
 ### データベース
-- **PostgreSQL**: プライマリデータベース
+- **SQLite**: 開発・テストのデータベース（`storage/*.sqlite3`）
+- **Turso（libSQL）**: 本番のデータベース。`lib/turso` のアダプタが sqlite3 アダプタを継承して HTTP で接続する
 - **Active Storage**: ファイル添付
 
 ### テストスタック
@@ -128,7 +129,7 @@ bundle exec brakeman
 
 ### 開発環境
 プロジェクトはローカルとDockerベースの開発の両方をサポートしています：
-- PostgreSQL、Mailcatcherサービスを含むDocker Compose
+- Mailcatcherサービスを含むDocker Compose
 - Dockerコマンドのショートカット用のMakefile
 - 自動テスト実行用のGuard
 - http://lvh.me:50080 でのメールテスト用Mailcatcher
@@ -139,7 +140,7 @@ bundle exec brakeman
 
 ### デプロイメント
 - Render.com（PaaS）にデプロイ
-- Supabase（DaaS）でホストされるデータベース
+- Turso（DaaS）でホストされるデータベース
 - main/masterブランチへのマージでの自動デプロイ
 
 ## コードパターン
@@ -172,5 +173,4 @@ bundle exec brakeman
 ### 設定
 - デフォルトロケールとしての日本語
 - config/environments/での環境固有設定
-- データベース接続用のDocker環境変数
 - モダンなJavaScript/CSSワークフロー用に設定されたアセットパイプライン

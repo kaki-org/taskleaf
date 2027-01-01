@@ -7,7 +7,6 @@ ruby '4.1.0'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails', '~> 8.1.4'
-# Use postgresql as the database for Active Record
 # Use Puma as the app server
 gem 'puma', '~> 8.0', '>= 8.0.2'
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
@@ -71,7 +70,8 @@ gem 'kaminari'
 gem 'rails_autolink' # TODO : rinkuに置き換えたい
 gem 'ransack'
 
-gem 'pg', '~> 1.5'
+# 本番は Turso（libSQL）。接続は lib/turso のアダプタが sqlite3 アダプタを継承して行う（#1913）
+gem 'sqlite3', '~> 2.1'
 
 # 画面は React (TypeScript) で描画し、Vite でビルドする（#1838）
 gem 'inertia_rails', '~> 3.23'

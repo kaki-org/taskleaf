@@ -25,7 +25,7 @@
    ```bash
    make up
    ```
-   これにより、必要なすべてのサービス（web、PostgreSQLなど）が起動します。
+   これにより、必要なすべてのサービス（web、Playwrightなど）が起動します。
 
 3. **Railsコンソールの実行**:
    ```bash
@@ -41,24 +41,12 @@
 
 READMEにも記載されているように、Dockerを使用せずにアプリケーションを実行することもできます：
 
-1. **環境変数の設定**:
-   ```bash
-   # .envrc
-   export PGSQL_HOST=pgsql.lvh.me
-   export DYLD_LIBRARY_PATH=$(brew --prefix postgresql@14)/lib/postgresql@14
-   ```
-
-2. **データベースの起動**:
-   ```bash
-   docker compose up -d pgsql
-   ```
-
-3. **初期セットアップ**:
+1. **初期セットアップ**:
    ```bash
    bin/setup
    ```
 
-4. **Railsサーバーの起動**:
+2. **Railsサーバーの起動**:
    ```bash
    bundle exec rails s
    ```
@@ -193,7 +181,7 @@ make rubocop ARG="--auto-correct"
 
 #### データベース
 
-このプロジェクトはデータベースとしてPostgreSQL 17.5を使用しています。スキーマにはタスク、ユーザー、連絡先、およびActive Storageのテーブルが含まれています。
+このプロジェクトはデータベースとしてSQLite（本番は Turso）を使用しています。スキーマにはタスク、ユーザー、連絡先、およびActive Storageのテーブルが含まれています。
 
 #### バックグラウンド処理
 

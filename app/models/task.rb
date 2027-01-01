@@ -72,7 +72,7 @@ class Task < ApplicationRecord
     errors.add(:name, 'にカンマを含める事はできません') if name&.include?(',')
   end
 
-  # PostgreSQL は NUL 文字を保存できず例外になる
+  # SQLite は NUL 文字を保存できるが、length() などの関数がそこで打ち切るため受け付けない
   def validate_not_including_null_character
     %i[name description].each do |attribute|
       errors.add(attribute, 'に使用できない文字が含まれています') if self[attribute]&.include?("\0")

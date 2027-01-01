@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# NUL 文字は bcrypt と PostgreSQL が例外にするため、含むリクエストは入口で 400 にする
+# NUL 文字は bcrypt が例外にし、SQLite の関数も正しく扱えないため、含むリクエストは入口で 400 にする
 module NullCharacterRejectable
   extend ActiveSupport::Concern
 

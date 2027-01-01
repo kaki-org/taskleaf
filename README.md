@@ -16,31 +16,42 @@
 [![codecov](https://codecov.io/gh/kakikubo/taskleaf/graph/badge.svg?token=JXU7YSO6G1)](https://codecov.io/gh/kakikubo/taskleaf)
 [![Ruby](https://img.shields.io/badge/ruby-4.1.0-blue.svg)](https://www.ruby-lang.org/)
 [![Rails](https://img.shields.io/badge/rails-8.1.0-blue.svg)](https://rubyonrails.org/)
-[![PostgreSQL](https://img.shields.io/badge/postgresql-18.4-blue.svg)](https://www.postgresql.org)
+[![Turso](https://img.shields.io/badge/turso-libSQL-blue.svg)](https://turso.tech)
 
 ## Environments
 
 - PaaS <https://render.com>
-- DaaS <https://supabase.io>
+- DaaS <https://turso.tech>
 
-PaaSとして<render.com>を、さらにDaaSとして<supabase.io>を使っている。
-masterにマージする事でデプロイが走るようになっている。
+PaaSとして<render.com>を、さらにDaaSとして<turso.tech>（libSQL）を使っている。開発とテストは SQLite のファイル（`storage/*.sqlite3`）を使う。
+mainにマージする事でデプロイが走るようになっている。
+
+### 本番の DB
+
+Render の環境変数に以下を設定する。`DATABASE_URL` が残っていると `config/database.yml` より優先されるので消しておく。
+
+| 変数 | 値 |
+|---|---|
+| `TURSO_DATABASE_URL` | `libsql://<DB名>-<組織名>.<リージョン>.turso.io` |
+| `TURSO_AUTH_TOKEN` | `turso db tokens create <DB名>` で発行したトークン |
+
+スキーマはデプロイ時に `bin/render-build.sh` の `db:prepare` が作る。空の DB にはユーザーがいないので、最初の管理者は手元から本番の DB につないで作る。
+
+```bash
+SECRET_KEY_BASE_DUMMY=1 RAILS_ENV=production TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... ADMIN_EMAIL=... ADMIN_PASSWORD=... \
+  bin/rails runner 'User.create!(name: "admin", email: ENV.fetch("ADMIN_EMAIL"), password: ENV.fetch("ADMIN_PASSWORD"), admin: true)'
+```
+
+接続は `lib/turso` のアダプタが行う。Rails 標準の sqlite3 アダプタを継承し、SQL の実行だけを Turso の HTTP API に置き換えている。確認用の spec は libSQL のサーバーを起動して動かす。
+
+```bash
+docker compose --profile turso up -d libsql
+TURSO_TEST_URL=http://127.0.0.1:18080 bundle exec rspec spec/lib/turso
+```
 
 ## ローカル開発環境の整備
 
-Dockerを使わない場合は以下の通り
-
-```bash
-# .envrc
-export PGSQL_HOST=pgsql.lvh.me
-export DYLD_LIBRARY_PATH=$(brew --prefix postgresql@14)/lib/postgresql@14
-```
-
-DBは起動しておく
-
-```bash
-docker compose up -d pgsql
-```
+Dockerを使わない場合は以下の通り。DB は SQLite なので、起動しておくサービスや環境変数は不要
 
 初回は`bin/setup`を叩く
 
@@ -52,32 +63,6 @@ bin/setup
 
 ```bash
 bundle exec rails s
-```
-
-rubymineの場合は環境変数に以下を指定しておく
-
-```plain
-PGSQL_HOST=pgsql.lvh.me
-```
-
-## トラブルシューティング
-
-### pgsql コンテナが起動しない（PostgreSQL 18 移行）
-
-PostgreSQL 18 系イメージはデータをメジャーバージョン別サブディレクトリに配置する形式へ変更された（[docker-library/postgres#1259](https://github.com/docker-library/postgres/pull/1259)）。
-17 以前で初期化した `pgsql-data` ボリュームが残っていると、ログに以下が出て `pgsql` が起動しない。
-
-```plain
-Error: in 18+, these Docker images are configured to store database data in a
-       format which is compatible with "pg_ctlcluster" ...
-```
-
-ローカルの開発用データは seeds で再生成できるため、ボリュームを破棄して作り直す。
-
-```bash
-docker compose down -v            # pgsql-data を含むボリュームを破棄
-docker compose up -d pgsql
-RAILS_ENV=development bundle exec rails db:setup
 ```
 
 ## API の認証

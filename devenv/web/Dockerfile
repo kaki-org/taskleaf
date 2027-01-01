@@ -13,11 +13,9 @@ RUN apk --no-cache add --virtual build-dependencies \
     libffi-dev \
     readline-dev \
     libxml2-dev \
-    libxslt-dev \
-    postgresql-dev
+    libxslt-dev
 RUN apk --no-cache add \
     bash \
-    postgresql-client \
     imagemagick \
     tzdata
 ENV APP_PATH /work/app
@@ -46,8 +44,7 @@ RUN apk --no-cache add \
     libxml2-dev \
     libxslt-dev \
     nodejs \
-    postgresql-dev \
-    postgresql-client \
+    sqlite \
     nodejs \
     npm \
     imagemagick  \
