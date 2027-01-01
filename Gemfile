@@ -67,8 +67,8 @@ end
 gem 'tzinfo-data', platforms: %i[windows jruby]
 
 gem 'kaminari'
-gem 'rails_autolink' # TODO : rinkuに置き換えたい
 gem 'ransack'
+gem 'rinku'
 
 # 本番は Turso（libSQL）。接続は lib/turso のアダプタが sqlite3 アダプタを継承して行う（#1913）
 gem 'sqlite3', '~> 2.1'

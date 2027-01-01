@@ -287,12 +287,28 @@ describe Task do
     context '説明文の URL に HTML が仕込まれている場合' do
       let(:task) { create(:task, user:, description: 'https://example.com/"><script>alert(1)</script>') }
 
-      # 引用符の書き出し方は sanitizer の版で変わりうるので、出力全体ではなく守りたい性質だけを確かめる
+      # どこまでを URL とみなすかは gem の実装で変わりうるので、出力全体ではなく守りたい性質だけを確かめる
       it 'リンクの属性から抜け出せず、残りは文字列として扱うこと' do
-        description_html = inertia.props[:task][:description_html]
-        expect(description_html).to include('<a href="https://example.com/">https://example.com/</a>')
-        expect(description_html).to include('&lt;script&gt;alert(1)&lt;/script&gt;')
-        expect(description_html).not_to include('<script')
+        fragment = Nokogiri::HTML5.fragment(inertia.props[:task][:description_html])
+        expect(fragment.css('*').map(&:name)).to eq %w[div a]
+        expect(fragment.at_css('a').attributes.keys).to eq %w[href]
+        expect(fragment.text).to eq task.description
+      end
+    end
+
+    context '説明文に javascript: の URL が含まれる場合' do
+      let(:task) { create(:task, user:, description: 'javascript:alert(1)') }
+
+      it 'リンクにしないこと' do
+        expect(inertia.props[:task][:description_html]).to eq '<div>javascript:alert(1)</div>'
+      end
+    end
+
+    context '説明文の URL のホストにドットがない場合' do
+      let(:task) { create(:task, user:, description: 'http://localhost:3000/tasks') }
+
+      it 'リンクにすること' do
+        expect(inertia.props[:task][:description_html]).to include('<a href="http://localhost:3000/tasks">http://localhost:3000/tasks</a>')
       end
     end
 
