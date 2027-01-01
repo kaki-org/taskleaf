@@ -14,9 +14,12 @@
 ## Stack
 
 [![codecov](https://codecov.io/gh/kakikubo/taskleaf/graph/badge.svg?token=JXU7YSO6G1)](https://codecov.io/gh/kakikubo/taskleaf)
-[![Ruby](https://img.shields.io/badge/ruby-4.1.0-blue.svg)](https://www.ruby-lang.org/)
-[![Rails](https://img.shields.io/badge/rails-8.1.0-blue.svg)](https://rubyonrails.org/)
-[![Turso](https://img.shields.io/badge/turso-libSQL-blue.svg)](https://turso.tech)
+
+- Ruby on Rails
+- Inertia + React (TypeScript)、Bootstrap 5。ビルドは Vite、パッケージ管理は Bun
+- SQLite（本番は Turso）
+
+バージョンは `.tool-versions`、`Gemfile.lock`、`package.json` を参照。構成の詳細は [CLAUDE.md](CLAUDE.md) にある。
 
 ## Environments
 
@@ -51,19 +54,37 @@ TURSO_TEST_URL=http://127.0.0.1:18080 bundle exec rspec spec/lib/turso
 
 ## ローカル開発環境の整備
 
-Dockerを使わない場合は以下の通り。DB は SQLite なので、起動しておくサービスや環境変数は不要
+### Docker を使わない場合
 
-初回は`bin/setup`を叩く
+Ruby・Node.js・Bun を使う。バージョンは `.tool-versions` が正。DB は SQLite のファイルなので、起動しておくサービスや環境変数は不要。
 
-```bash
-bin/setup
-```
-
-起動してみる
+初回は以下を実行する。`bin/setup` は gem のインストール、DB の作成、シードの投入まで行う。
 
 ```bash
-bundle exec rails s
+bun install
+bin/setup --skip-server
 ```
+
+Rails と Vite の dev server を一緒に起動する。
+
+```bash
+bundle exec foreman start -f Procfile.dev
+```
+
+<http://localhost:3000> を開き、シードのユーザー（`admin@example.com` / `password`）でログインする。
+
+`bin/rails server` だけでも動く。その場合は HMR が効かず、画面のソースを変更すると次のリクエストのときに Vite がビルドする。
+
+### Docker を使う場合
+
+```bash
+make init # 初回のみ。イメージのビルド、パッケージのインストール、DB の作成
+make up
+```
+
+<http://localhost:13000> を開く。Vite の dev server は使わず、リクエストのときにビルドする。
+
+`package.json` を変更したら `make bun`、`Gemfile` を変更したら `make bundle` を実行する。
 
 ## API の認証
 
@@ -76,65 +97,45 @@ curl -X POST http://localhost:3000/api/v1/session -d 'session[email]=admin@examp
 curl -H "Authorization: Bearer <token>" http://localhost:3000/api/v1/tasks/1
 ```
 
-## その他
+## テスト
 
-erbではなくslimを使う為にhtml2slimを使用。デフォルトのerbファイルは以下のコマンドで変換済み
+system spec で使うブラウザは、初回と Playwright の更新後にインストールする（Docker では `playwright` コンテナのブラウザを使うので不要）。
 
 ```bash
-bundle exec erb2slim app/views/layouts/ --delete
+bun playwright install chromium
 ```
 
-## rspecのインストール
-
 ```bash
-bundle
-bin/rails g rspec:install
+# RSpec
+bundle exec rspec
+bundle exec rspec spec/system/tasks_spec.rb -f d
+# 型チェックと React コンポーネントの単体テスト
+bun run typecheck
+bun run test
 ```
 
-テストを実行するサンプル
+Docker では `make rspec` を使う。引数は `ARG` で渡す。
 
 ```bash
-bundle exec rspec --dry-run spec/system/tasks_spec.rb -f d
+make rspec ARG="spec/system/tasks_spec.rb -f d"
 ```
 
 ## sandboxモード
 
-`-s`をつけるとsandboxモードで起動出来る。DBの変更はすべてロールバックされる
+`-s`をつけるとsandboxモードで起動出来る。DBの変更は終了時にすべてロールバックされる
 
 ```bash
-kakikubo@kair ~/Documents/learning-rails/taskleaf % bin/rails c -s
-Running via Spring preloader in process 2985
-Loading development environment in sandbox (Rails 5.2.3)
-Any modifications you make will be rolled back on exit
-irb(main):001:0> user = User.first
-  User Load (0.5ms)  SELECT  "users".* FROM "users" ORDER BY "users"."id" ASC LIMIT $1  [["LIMIT", 1]]
-=> #<User id: 1, name: "匿名", email: "user@examle.com", password_digest: "digest", created_at: "2019-06-09 11:17:56", updated_at: "2019-06-09 11:17:56", admin: false>
-irb(main):002:0> task = user.tasks.new(name:'')
-=> #<Task id: nil, name: "", description: nil, created_at: nil, updated_at: nil, user_id: 1>
-irb(main):003:0> task.valid?
-=> true
-irb(main):004:0> #ここでCtrl-Dを押してexitする
-   (0.5ms)  ROLLBACK
-kakikubo@kair ~/Documents/learning-rails/taskleaf %
+bin/rails console -s
 ```
 
-## mail送信テスト
+## メール
 
-mailcatcher用のコンテナを起動しているので、
+開発環境には SMTP の設定がないため、タスク作成時のメールはどこにも届かない。内容は Rails のログで確認する。
+`make up` で mailcatcher（<http://lvh.me:50080>）も起動するが、Rails からはまだ接続していない。
 
-<http://lvh.me:50080>
+## ページネーション
 
-で参照できます。
-
-※ [参考リンク](https://qiita.com/pocari/items/de0436c39ffc65647cf0)
-
-## kaminari
-
-paginationでkaminariを使用している。スタイルを適用するために以下を実行してます。
-
-```bash
-bin/rails g kaminari:views bootstrap4
-```
+kaminari の結果を props で React に渡し、`app/frontend/components/Pagination.tsx` で描画する。
 
 ## guard-rspec
 

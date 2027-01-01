@@ -2,8 +2,9 @@ default: up
 
 init:
 	docker compose build
+	docker compose run --rm web bun install
 	docker compose run --rm web bin/rails db:test:prepare
-	docker compose run -e DISABLE_SPRING=1 --rm web bin/setup
+	docker compose run -e DISABLE_SPRING=1 --rm web bin/setup --skip-server
 
 up:
 	mkdir -p tmp/pids
