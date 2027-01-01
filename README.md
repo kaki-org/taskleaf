@@ -49,6 +49,22 @@ docker compose --profile turso up -d libsql
 TURSO_TEST_URL=http://127.0.0.1:18080 bundle exec rspec spec/lib/turso
 ```
 
+### 本番のメール送信
+
+タスクを作ると、作成した本人に通知メールを送る。送信には SMTP のサービスを使い、Render の環境変数に以下を設定する。
+
+| 変数 | 値 |
+|---|---|
+| `SMTP_ADDRESS` | SMTP サーバーのホスト名（Brevo なら `smtp-relay.brevo.com`） |
+| `SMTP_USER_NAME` | SMTP のログイン名 |
+| `SMTP_PASSWORD` | SMTP のパスワード（Brevo なら API キーではなく SMTP キー） |
+| `MAIL_FROM` | 送信元アドレス。送信サービスで認証済みのものを使う |
+| `SMTP_PORT` | 省略可。既定は `2525` |
+
+- Render の無料プランは 25 / 465 / 587 番ポートへの送信を[止めている](https://render.com/articles/can-i-send-email-over-smtp-from-render)ため、それ以外のポートを使う。
+- 接続は STARTTLS を必須にしている（465 / 2465 番のような最初から TLS でつなぐポートには対応しない）。
+- `SMTP_PORT` 以外のどれかが未設定のあいだはメールを送らず、起動時のログに足りない変数名を出す。
+
 ## ローカル開発環境の整備
 
 Dockerを使わない場合は以下の通り。DB は SQLite なので、起動しておくサービスや環境変数は不要
