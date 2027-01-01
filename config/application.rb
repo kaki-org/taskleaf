@@ -27,8 +27,10 @@ module Taskleaf
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # 画面・CSV の日時と、検索条件の日付は日本時間で扱う。DB には UTC で保存する
+    config.time_zone = 'Tokyo'
     config.i18n.default_locale = :ja
   end
 end

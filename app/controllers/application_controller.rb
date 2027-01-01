@@ -36,6 +36,11 @@ class ApplicationController < ActionController::Base
     params[:page].to_s.to_i.clamp(1, MAX_PAGE)
   end
 
+  # 画面に出す日時。例: 2026/12/30 22:07
+  def display_time(time)
+    I18n.l(time, format: :long)
+  end
+
   def login_required
     redirect_to login_url unless current_user
   end

@@ -92,7 +92,7 @@ class TasksController < ApplicationController
 
   def index_props
     {
-      tasks: @tasks.map { |task| task.slice(:id, :name).merge(created_at: task.created_at.to_s) },
+      tasks: @tasks.map { |task| task.slice(:id, :name).merge(created_at: display_time(task.created_at)) },
       pagination: { current_page: @tasks.current_page, total_pages: @tasks.total_pages },
       entries_info: Nokogiri::HTML5.fragment(helpers.page_entries_info(@tasks)).text,
       query: search_query,
@@ -113,8 +113,8 @@ class TasksController < ApplicationController
       # ERB と同じく HTML をエスケープしてから改行とリンクを付ける
       description_html: helpers.auto_link(helpers.simple_format(ERB::Util.h(task.description), {}, sanitize: false, wrapper_tag: 'div')),
       image_url: task.image.attached? ? url_for(task.image) : nil,
-      created_at: task.created_at.to_s,
-      updated_at: task.updated_at.to_s
+      created_at: display_time(task.created_at),
+      updated_at: display_time(task.updated_at)
     }
   end
 
