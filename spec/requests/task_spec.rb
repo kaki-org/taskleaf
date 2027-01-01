@@ -499,6 +499,13 @@ describe Task do
       expect(response.headers['Content-Type']).to include 'text/csv'
     end
 
+    it 'ファイル名に出力日時が秒まで入ること' do
+      travel_to(Time.zone.local(2026, 12, 30, 14, 5, 53)) do
+        get tasks_path(format: :csv)
+      end
+      expect(response.headers['Content-Disposition']).to include 'filename="tasks-20261230140553.csv"'
+    end
+
     it 'CSVデータにタスク名が含まれていること' do
       expect(response.body).to include 'CSVテスト用タスク'
     end

@@ -87,7 +87,7 @@ class TasksController < ApplicationController
   end
 
   def csv_filename
-    "tasks-#{Time.zone.now.strftime('%Y%m%d%S')}.csv"
+    "tasks-#{Time.zone.now.strftime('%Y%m%d%H%M%S')}.csv"
   end
 
   def index_props
