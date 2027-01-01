@@ -470,6 +470,22 @@ describe Task do
     end
   end
 
+  describe '添付画像の配信' do
+    include_context 'userでログイン済みの時'
+
+    let(:user) { create(:user, email: 'image@example.com', password: 'password') }
+    let(:image_path) { Rails.root.join('spec/factories/redkaki.png') }
+
+    it '詳細画面の画像URLが、保存先へリダイレクトせずに画像を返すこと' do
+      post tasks_path, params: { task: { name: '画像', image: fixture_file_upload(image_path, 'image/png') } }
+      get task_path(described_class.last)
+      get inertia.props.dig(:task, :image_url)
+      expect(response).to have_http_status :ok
+      expect(response.media_type).to eq 'image/png'
+      expect(response.body.b).to eq image_path.binread
+    end
+  end
+
   describe '一覧のページ番号' do
     include_context 'userでログイン済みの時'
 

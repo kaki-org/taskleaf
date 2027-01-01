@@ -23,8 +23,9 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
+  # 保存先は config/storage.yml の s3。Render のディスクは再起動やデプロイで消える（#1964）
+  # 環境変数を設定するまでは、起動できなくならないよう従来どおりローカルディスクに保存する
+  config.active_storage.service = ENV['STORAGE_BUCKET'].present? ? :s3 : :local
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
