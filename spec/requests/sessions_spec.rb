@@ -34,6 +34,13 @@ RSpec.describe 'Sessions' do
       end
     end
 
+    context '登録時と大文字・小文字が違うメールアドレスの場合' do
+      it 'ログインできること' do
+        post '/login', params: { session: { email: user.email.upcase, password: 'password' } }
+        expect(session[:user_id]).to eq user.id
+      end
+    end
+
     context 'ログイン前からセッション値が設定されている場合' do
       before do
         # 画面を描画せず、ログイン前のセッションを発行する
