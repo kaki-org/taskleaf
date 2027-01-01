@@ -12,6 +12,12 @@ if Rails.env.production? && ENV['SEED_FORCE'] != 'true'
   return
 end
 
+# db:prepare は DB を新しく作ったときに seeds も実行する。spec は空の DB を前提にしているので、テスト環境では何も作らない
+if Rails.env.test?
+  Rails.logger.warn 'Skipping seeds.rb in test.'
+  return
+end
+
 Rails.logger.debug 'Executing seeds.rb...'
 admin_password = ENV.fetch('SEED_ADMIN_PASSWORD', 'password')
 admin = User.find_or_create_by!(email: 'admin@example.com') do |user|

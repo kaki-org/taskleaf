@@ -51,6 +51,9 @@ make guard
 
 ### テスト
 ```bash
+# テスト用 DB の準備（シード済みのテスト DB を空に戻すときも同じ）
+RAILS_ENV=test bundle exec rails db:schema:load
+
 # 全テスト実行
 bundle exec rspec
 
