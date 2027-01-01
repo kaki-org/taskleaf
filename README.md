@@ -25,6 +25,7 @@
 
 PaaSとして<render.com>を、さらにDaaSとして<turso.tech>（libSQL）を使っている。開発とテストは SQLite のファイル（`storage/*.sqlite3`）を使う。
 mainにマージする事でデプロイが走るようになっている。
+ヘルスチェック用に `/up` を用意している（起動していれば 200 を返す。DB には接続しない）。Render の Health Check Path に設定する。
 
 ### 本番の DB
 
