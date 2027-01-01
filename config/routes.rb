@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
+  # Render のヘルスチェック用。起動していれば 200 を返す（DB には接続しない）
+  get '/up', to: 'rails/health#show', as: :rails_health_check
+
   get '/login', to: 'sessions#new'
   post '/login', to: 'sessions#create'
   delete '/logout', to: 'sessions#destroy'
