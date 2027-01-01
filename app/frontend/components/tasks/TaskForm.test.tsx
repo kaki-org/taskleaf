@@ -24,6 +24,11 @@ describe('TaskForm', () => {
     expect(screen.getByLabelText('詳しい説明')).toHaveValue('牛乳')
   })
 
+  it('画像の選択欄で PNG・JPEG・GIF だけを選べるようにする', () => {
+    renderEditForm()
+    expect(screen.getByLabelText('画像')).toHaveAttribute('accept', 'image/png,image/jpeg,image/gif')
+  })
+
   it('画像を選ばずに送信したら image を送らない（添付済みの画像を外さない）', async () => {
     const user = userEvent.setup()
     renderEditForm()
