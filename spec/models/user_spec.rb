@@ -23,24 +23,6 @@ RSpec.describe User do
     it { is_expected.to have_many(:tasks).dependent(:destroy) }
   end
 
-  describe 'filter name by letter' do
-    let(:smith) { create(:user, name: 'Smith') }
-    let(:jones) { create(:user, name: 'Jones') }
-    let(:johnson) { create(:user, name: 'Johnson') }
-
-    context 'when matching letters' do
-      it 'returns a sorted array of results that match' do
-        expect(described_class.by_letter('J')).to eq [johnson, jones]
-      end
-    end
-
-    context 'when non-matching letters' do
-      it 'does not return users that do not match' do
-        expect(described_class.by_letter('J')).not_to include smith
-      end
-    end
-  end
-
   describe 'factory' do
     it 'has a valid factory' do
       expect(build(:user)).to be_valid

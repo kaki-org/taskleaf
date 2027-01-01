@@ -18,10 +18,6 @@ class User < ApplicationRecord
 
   has_many :tasks, dependent: :destroy
 
-  def self.by_letter(letter)
-    where('name LIKE ?', "#{letter}%").order(:name)
-  end
-
   def self.authenticate_by_credentials(email:, password:)
     authenticate_by(email: email.to_s, password: password.to_s)
   end
